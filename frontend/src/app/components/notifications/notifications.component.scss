@@ -1,122 +1,313 @@
-.content-container {
-    padding: 2rem;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+/* Allgemeines Seitenlayout */
+
+.notifications-page {
+  padding: 2rem;
+  background: #f5f6f8;
+  min-height: calc(100vh - 70px);
+
+  h1 {
+    margin: 1.5rem 0;
+    font-size: 1.8rem;
+    color: #1e293b;
+  }
 }
 
-.content-header {
-    margin-bottom: 2rem;
-    border-bottom: 1px solid #e9ecef;
-    padding-bottom: 1rem;
+/* Oberes Banner */
 
-    h1 {
-        font-size: 1.75rem;
-        color: #2c3e50;
-        margin: 0;
-    }
+.notifications-banner {
+  background: #0077a9;
+  color: white;
+  padding: 1.2rem 1.5rem;
+  border-radius: 6px;
+
+  p {
+    margin: 0.4rem 0 0;
+  }
 }
 
-.content-body {
-    padding: 1rem 0;
+/* Zweigeteiltes Layout */
+
+.notifications-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
 
-.table {
-    width: 100%;
+/* Linke Seite: Mitteilungsliste */
 
-    th {
-        background-color: #f8f9fa;
-        color: #495057;
-        font-weight: 600;
-        text-align: left;
-    }
-
-    td {
-        vertical-align: middle;
-        padding: 1rem 0.75rem;
-    }
+.notifications-sidebar {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.status-badge {
-    padding: 0.4rem 0.8rem;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
+.notification-item {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  background: white;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  cursor: pointer;
 
-    &.open {
-        background-color: #fff3cd;
-        color: #856404;
-    }
+  &:hover {
+    background: #f0f9fc;
+  }
 
-    &.read {
-        background-color: #d4edda;
-        color: #155724;
-    }
+  &.selected {
+    background: #e6f4fa;
+    border-left: 4px solid #0077a9;
+  }
 
-    &.expired {
-        background-color: #f8d7da;
-        color: #721c24;
-    }
+  strong {
+    display: block;
+    margin: 0.5rem 0;
+  }
+
+  small {
+    color: #64748b;
+  }
 }
 
-.btn-open,
-.btn-close {
-    padding: 0.5rem 1rem;
-    background-color: #0077a9;
-    color: white;
-    border: none;
-    border-radius: 5px;
+/* Labels für Typ und Status */
+
+.notification-labels {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.notification-type,
+.notification-state,
+.content-category {
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  background: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.notification-type.survey {
+  background: #dff3fa;
+  color: #006a92;
+}
+
+/* Dynamische Statusfarben */
+
+.notification-state {
+  &.unread {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &.read {
+    background: #e2e8f0;
+    color: #475569;
+  }
+
+  &.in_progress {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.completed {
+    background: #dcfce7;
+    color: #166534;
+  }
+}
+
+/* Rechte Seite: Mitteilungsdetails */
+
+.notification-content {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  min-height: 350px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  h2 {
+    margin: 1rem 0;
+    color: #1e293b;
+  }
+
+  p {
+    color: #475569;
+  }
+}
+
+/* Platzhalter für zusätzliche Inhalte */
+
+.content-placeholder {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: #f1f5f9;
+  color: #64748b;
+  border-radius: 6px;
+}
+
+/* Anzeige ohne ausgewählte Mitteilung */
+
+.empty-selection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 250px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Aktionen innerhalb einer Mitteilung */
+
+.notification-action {
+  margin-top: 1.5rem;
+}
+
+/* Primärer Button: Bestätigen */
+
+.btn-confirm {
+  background-color: #0077a9;
+  color: #ffffff;
+  border: 1px solid #0077a9;
+  border-radius: 5px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #005e86;
+    border-color: #005e86;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #80c4e6;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Bachelorarbeitsbetreuung */
+
+.supervision-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+/* Sekundärer Button: Ablehnen */
+
+.btn-decline {
+  background: white;
+  color: #0077a9;
+  border: 1px solid #0077a9;
+  border-radius: 5px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: #e6f4fa;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #80c4e6;
+    outline-offset: 3px;
+  }
+}
+
+/* Bestätigung nach abgeschlossener Aktion */
+
+.read-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+
+  span {
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0;
+    color: inherit;
+  }
+}
+
+/* Mock-Umfrage */
+
+.survey-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #d5dce3;
+    border-radius: 6px;
     cursor: pointer;
 
     &:hover {
-        background-color: #005e86;
+      background: #e6f4fa;
     }
+  }
+
+  input[type="radio"] {
+    accent-color: #0077a9;
+    width: 18px;
+    height: 18px;
+  }
 }
 
-.notification-details {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    border-left: 4px solid #0077a9;
+/* Hinweis zu Mock-Daten */
 
-    h2 {
-        margin-bottom: 1rem;
-    }
-
-    p {
-        margin-bottom: 1rem;
-    }
+.mock-notice {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 1rem 0;
 }
 
-.content-container {
-    max-width: 100%;
-    min-width: 0;
-}
-
-.table-responsive {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
+/* Responsive Design */
 
 @media (max-width: 768px) {
+  .notifications-page {
+    padding: 1rem;
+  }
 
-    .content-container {
-        padding: 1rem;
-    }
+  .notifications-layout {
+    grid-template-columns: 1fr;
+  }
 
-    .content-header h1 {
-        font-size: 1.5rem;
-    }
+  .notification-content {
+    min-height: 250px;
+  }
 
-    .table {
-        min-width: 700px;
-    }
+  .supervision-buttons {
+    flex-direction: column;
+  }
 
-    .notification-details {
-        padding: 1rem;
-        overflow-wrap: anywhere;
-    }
+  .supervision-buttons button {
+    width: 100%;
+  }
 }
