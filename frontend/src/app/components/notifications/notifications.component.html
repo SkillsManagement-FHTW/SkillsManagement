@@ -1,27 +1,23 @@
-
 <div class="notifications-page">
-
   <!-- Banner -->
   <div class="notifications-banner" *ngIf="pendingCount$ | async as count">
-    <strong>{{ 'NOTIFICATIONS.BANNER_TITLE' | translate }}</strong>
+    <strong>{{ "NOTIFICATIONS.BANNER_TITLE" | translate }}</strong>
 
     <p *ngIf="count === 1">
-      {{ 'NOTIFICATIONS.BANNER_SINGLE' | translate:{ count: count } }}
+      {{ "NOTIFICATIONS.BANNER_SINGLE" | translate: { count: count } }}
     </p>
 
     <p *ngIf="count !== 1">
-      {{ 'NOTIFICATIONS.BANNER_MULTIPLE' | translate:{ count: count } }}
+      {{ "NOTIFICATIONS.BANNER_MULTIPLE" | translate: { count: count } }}
     </p>
   </div>
 
-  <h1>{{ 'NOTIFICATIONS.TITLE' | translate }}</h1>
+  <h1>{{ "NOTIFICATIONS.TITLE" | translate }}</h1>
 
   <div class="notifications-layout">
-
     <!-- Linke Seite -->
     <aside class="notifications-sidebar">
       <ng-container *ngIf="notifications$ | async as notifications">
-
         <button
           *ngFor="let notification of notifications"
           type="button"
@@ -30,60 +26,55 @@
           (click)="selectNotification(notification)"
         >
           <div class="notification-labels">
-
             <span
               class="notification-type"
               [class.survey]="notification.type === 'survey'"
             >
               {{
-                (notification.type === 'survey'
-                  ? 'NOTIFICATIONS.SURVEY'
-                  : 'NOTIFICATIONS.INFO') | translate
+                (notification.type === "survey"
+                  ? "NOTIFICATIONS.SURVEY"
+                  : "NOTIFICATIONS.INFO"
+                ) | translate
               }}
             </span>
 
-            <span
-              class="notification-state"
-              [ngClass]="notification.progress"
-            >
+            <span class="notification-state" [ngClass]="notification.progress">
               {{
-                (notification.progress === 'completed'
-                  ? 'NOTIFICATIONS.COMPLETED'
-                  : notification.progress === 'read'
-                    ? 'NOTIFICATIONS.READ'
-                    : notification.progress === 'in_progress'
-                      ? 'NOTIFICATIONS.IN_PROGRESS'
-                      : 'NOTIFICATIONS.NEW') | translate
+                (notification.progress === "completed"
+                  ? "NOTIFICATIONS.COMPLETED"
+                  : notification.progress === "read"
+                    ? "NOTIFICATIONS.READ"
+                    : notification.progress === "in_progress"
+                      ? "NOTIFICATIONS.IN_PROGRESS"
+                      : "NOTIFICATIONS.NEW"
+                ) | translate
               }}
             </span>
-
           </div>
 
           <strong>{{ notification.title }}</strong>
 
           <small>
             {{
-              (notification.category === 'action_required'
-                ? 'NOTIFICATIONS.ACTION_REQUIRED'
-                : 'NOTIFICATIONS.JUST_READ') | translate
+              (notification.category === "action_required"
+                ? "NOTIFICATIONS.ACTION_REQUIRED"
+                : "NOTIFICATIONS.JUST_READ"
+              ) | translate
             }}
           </small>
-
         </button>
-
       </ng-container>
     </aside>
 
     <!-- Rechte Seite -->
     <section class="notification-content">
-
       <ng-container *ngIf="selectedNotification; else emptySelection">
-
         <span class="content-category">
           {{
-            (selectedNotification.category === 'action_required'
-              ? 'NOTIFICATIONS.ACTION_REQUIRED'
-              : 'NOTIFICATIONS.JUST_READ') | translate
+            (selectedNotification.category === "action_required"
+              ? "NOTIFICATIONS.ACTION_REQUIRED"
+              : "NOTIFICATIONS.JUST_READ"
+            ) | translate
           }}
         </span>
 
@@ -92,8 +83,8 @@
         <p>{{ selectedNotification.description }}</p>
 
         <p *ngIf="selectedNotification.deadline">
-          <strong>{{ 'NOTIFICATIONS.DEADLINE' | translate }}:</strong>
-          {{ selectedNotification.deadline | date:'dd.MM.yyyy' }}
+          <strong>{{ "NOTIFICATIONS.DEADLINE" | translate }}:</strong>
+          {{ selectedNotification.deadline | date: "dd.MM.yyyy" }}
         </p>
 
         <!-- Just Read -->
@@ -101,14 +92,13 @@
           class="notification-action"
           *ngIf="selectedNotification.category === 'just_read'"
         >
-
           <button
             *ngIf="selectedNotification.progress === 'unread'"
             type="button"
             class="btn-confirm"
             (click)="confirmAsRead()"
           >
-            {{ 'NOTIFICATIONS.CONFIRM_AS_READ' | translate }}
+            {{ "NOTIFICATIONS.CONFIRM_AS_READ" | translate }}
           </button>
 
           <div
@@ -116,9 +106,8 @@
             class="read-confirmation"
           >
             <span>✓</span>
-            {{ 'NOTIFICATIONS.READ_CONFIRMED' | translate }}
+            {{ "NOTIFICATIONS.READ_CONFIRMED" | translate }}
           </div>
-
         </div>
 
         <!-- Bachelorarbeitsbetreuung -->
@@ -126,16 +115,14 @@
           class="notification-action"
           *ngIf="selectedNotification.action === 'thesis_supervision'"
         >
-
           <ng-container *ngIf="selectedNotification.progress !== 'completed'">
             <div class="supervision-buttons">
-
               <button
                 type="button"
                 class="btn-confirm"
                 (click)="answerSupervision('yes')"
               >
-                {{ 'NOTIFICATIONS.SUPERVISION_YES' | translate }}
+                {{ "NOTIFICATIONS.SUPERVISION_YES" | translate }}
               </button>
 
               <button
@@ -143,9 +130,8 @@
                 class="btn-decline"
                 (click)="answerSupervision('no')"
               >
-                {{ 'NOTIFICATIONS.SUPERVISION_NO' | translate }}
+                {{ "NOTIFICATIONS.SUPERVISION_NO" | translate }}
               </button>
-
             </div>
           </ng-container>
 
@@ -156,15 +142,13 @@
             <span>✓</span>
 
             <p *ngIf="selectedNotification.supervisionAnswer === 'yes'">
-              {{ 'NOTIFICATIONS.SUPERVISION_ACCEPTED' | translate }}
+              {{ "NOTIFICATIONS.SUPERVISION_ACCEPTED" | translate }}
             </p>
 
             <p *ngIf="selectedNotification.supervisionAnswer === 'no'">
-              {{ 'NOTIFICATIONS.SUPERVISION_DECLINED' | translate }}
+              {{ "NOTIFICATIONS.SUPERVISION_DECLINED" | translate }}
             </p>
-
           </div>
-
         </div>
 
         <!-- Mock-Umfrage -->
@@ -172,17 +156,16 @@
           class="notification-action"
           *ngIf="selectedNotification.action === 'survey'"
         >
-
           <ng-container *ngIf="selectedNotification.progress !== 'completed'">
-
             <p>
-              <strong>{{ 'NOTIFICATIONS.MOCK_SURVEY_TITLE' | translate }}</strong>
+              <strong>{{
+                "NOTIFICATIONS.MOCK_SURVEY_TITLE" | translate
+              }}</strong>
             </p>
 
-            <p>{{ 'NOTIFICATIONS.MOCK_SURVEY_QUESTION' | translate }}</p>
+            <p>{{ "NOTIFICATIONS.MOCK_SURVEY_QUESTION" | translate }}</p>
 
             <div class="survey-options">
-
               <label>
                 <input
                   type="radio"
@@ -190,7 +173,7 @@
                   [checked]="surveyAnswer === 'Beginner'"
                   (change)="selectSurveyAnswer('Beginner')"
                 />
-                {{ 'SKILL_LEVELS.Beginner' | translate }}
+                {{ "SKILL_LEVELS.Beginner" | translate }}
               </label>
 
               <label>
@@ -200,7 +183,7 @@
                   [checked]="surveyAnswer === 'Intermediate'"
                   (change)="selectSurveyAnswer('Intermediate')"
                 />
-                {{ 'SKILL_LEVELS.Intermediate' | translate }}
+                {{ "SKILL_LEVELS.Intermediate" | translate }}
               </label>
 
               <label>
@@ -210,13 +193,12 @@
                   [checked]="surveyAnswer === 'Advanced'"
                   (change)="selectSurveyAnswer('Advanced')"
                 />
-                {{ 'SKILL_LEVELS.Advanced' | translate }}
+                {{ "SKILL_LEVELS.Advanced" | translate }}
               </label>
-
             </div>
 
             <p class="mock-notice">
-              {{ 'NOTIFICATIONS.MOCK_NOTICE' | translate }}
+              {{ "NOTIFICATIONS.MOCK_NOTICE" | translate }}
             </p>
 
             <button
@@ -225,9 +207,8 @@
               [disabled]="!surveyAnswer"
               (click)="submitMockSurvey()"
             >
-              {{ 'NOTIFICATIONS.MOCK_SURVEY_SUBMIT' | translate }}
+              {{ "NOTIFICATIONS.MOCK_SURVEY_SUBMIT" | translate }}
             </button>
-
           </ng-container>
 
           <div
@@ -235,22 +216,17 @@
             class="read-confirmation"
           >
             <span>✓</span>
-            {{ 'NOTIFICATIONS.SURVEY_COMPLETED' | translate }}
+            {{ "NOTIFICATIONS.SURVEY_COMPLETED" | translate }}
           </div>
-
         </div>
-
       </ng-container>
 
       <!-- Noch keine Mitteilung ausgewählt -->
       <ng-template #emptySelection>
         <div class="empty-selection">
-          <p>{{ 'NOTIFICATIONS.EMPTY_SELECTION' | translate }}</p>
+          <p>{{ "NOTIFICATIONS.EMPTY_SELECTION" | translate }}</p>
         </div>
       </ng-template>
-
     </section>
-
   </div>
-
 </div>
