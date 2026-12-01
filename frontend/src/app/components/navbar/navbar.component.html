@@ -39,6 +39,10 @@
             'NAVIGATION.ADD_USER' | translate }}</a>
         </li>
         <li class="nav-item" *ngIf="isAdminOrCompetenceLeader">
+          <a class="nav-link" [routerLink]="['/admin/surveys/new']" routerLinkActive="active" (click)="closeMenu()">{{
+            'NAVIGATION.CREATE_SURVEY' | translate }}</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdminOrCompetenceLeader">
           <a class="nav-link" [routerLink]="['/skill-edit']" routerLinkActive="active" (click)="closeMenu()">{{
             'NAVIGATION.EDIT_SKILLS' | translate }}</a>
         </li>

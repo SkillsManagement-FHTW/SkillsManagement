@@ -1,0 +1,293 @@
+<div class="survey-creator">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'SURVEY_FORM.PAGE_EYEBROW' | translate }}</p>
+      <h1>{{ 'SURVEY_FORM.PAGE_TITLE' | translate }}</h1>
+      <p class="page-intro">{{ 'SURVEY_FORM.PAGE_INTRO' | translate }}</p>
+    </div>
+    <a class="back-link" routerLink="/main">
+      <span aria-hidden="true">←</span>
+      {{ 'SURVEY_FORM.BACK_TO_OVERVIEW' | translate }}
+    </a>
+  </header>
+
+  <div *ngIf="savedLocally" class="feedback feedback-success" role="status">
+    <span class="feedback-icon" aria-hidden="true">✓</span>
+    {{ 'SURVEY_FORM.SAVED_SUCCESS' | translate }}
+  </div>
+
+  <div *ngIf="storageError" class="feedback feedback-error" role="alert">
+    <span class="feedback-icon" aria-hidden="true">!</span>
+    {{ 'SURVEY_FORM.STORAGE_ERROR' | translate }}
+  </div>
+
+  <div class="editor-layout">
+    <main>
+      <form [formGroup]="surveyForm" (ngSubmit)="saveDraft()" novalidate>
+        <section class="editor-card">
+          <div class="section-heading">
+            <span class="section-number">01</span>
+            <div>
+              <h2>{{ 'SURVEY_FORM.DETAILS_HEADING' | translate }}</h2>
+              <p>{{ 'SURVEY_FORM.DETAILS_HELP' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <div class="label-row">
+              <label for="survey-title">{{ 'SURVEY_FORM.TITLE_LABEL' | translate }} <span class="required-mark">*</span></label>
+              <span class="character-count">{{ surveyForm.controls.title.value.length }}/120</span>
+            </div>
+            <input
+              id="survey-title"
+              type="text"
+              formControlName="title"
+              maxlength="120"
+              [placeholder]="'SURVEY_FORM.TITLE_PLACEHOLDER' | translate"
+              [class.invalid]="submitted && surveyForm.controls.title.invalid"
+              [attr.aria-invalid]="submitted && surveyForm.controls.title.invalid"
+              aria-describedby="survey-title-error"
+            >
+            <div id="survey-title-error" *ngIf="submitted && surveyForm.controls.title.errors?.['required']" class="field-error">
+              {{ 'SURVEY_FORM.TITLE_REQUIRED' | translate }}
+            </div>
+            <div *ngIf="submitted && surveyForm.controls.title.errors?.['maxlength']" class="field-error">
+              {{ 'SURVEY_FORM.TITLE_TOO_LONG' | translate }}
+            </div>
+          </div>
+
+          <div class="form-field">
+            <div class="label-row">
+              <label for="survey-description">{{ 'SURVEY_FORM.DESCRIPTION_LABEL' | translate }}</label>
+              <span class="optional-label">{{ 'SURVEY_FORM.OPTIONAL' | translate }}</span>
+            </div>
+            <textarea
+              id="survey-description"
+              formControlName="description"
+              rows="4"
+              maxlength="1000"
+              [placeholder]="'SURVEY_FORM.DESCRIPTION_PLACEHOLDER' | translate"
+              [class.invalid]="submitted && surveyForm.controls.description.invalid"
+            ></textarea>
+            <div class="field-footer">
+              <small>{{ 'SURVEY_FORM.DESCRIPTION_HELP' | translate }}</small>
+              <span class="character-count">{{ surveyForm.controls.description.value.length }}/1000</span>
+            </div>
+            <div *ngIf="submitted && surveyForm.controls.description.errors?.['maxlength']" class="field-error">
+              {{ 'SURVEY_FORM.DESCRIPTION_TOO_LONG' | translate }}
+            </div>
+          </div>
+
+          <div class="form-field deadline-field">
+            <div class="label-row">
+              <label for="survey-deadline">{{ 'SURVEY_FORM.DEADLINE_LABEL' | translate }} <span class="required-mark">*</span></label>
+              <span class="date-icon" aria-hidden="true">▦</span>
+            </div>
+            <input
+              id="survey-deadline"
+              type="date"
+              formControlName="deadline"
+              [min]="minDeadline"
+              [class.invalid]="submitted && surveyForm.controls.deadline.invalid"
+              [attr.aria-invalid]="submitted && surveyForm.controls.deadline.invalid"
+              aria-describedby="survey-deadline-help survey-deadline-error"
+            >
+            <small id="survey-deadline-help" class="field-help">{{ 'SURVEY_FORM.DEADLINE_HELP' | translate }}</small>
+            <div id="survey-deadline-error" *ngIf="submitted && surveyForm.controls.deadline.errors?.['required']" class="field-error">
+              {{ 'SURVEY_FORM.DEADLINE_REQUIRED' | translate }}
+            </div>
+            <div *ngIf="submitted && surveyForm.controls.deadline.errors?.['futureDate']" class="field-error">
+              {{ 'SURVEY_FORM.DEADLINE_PAST' | translate }}
+            </div>
+          </div>
+        </section>
+
+        <section class="editor-card questions-card">
+          <div class="section-heading">
+            <span class="section-number">02</span>
+            <div>
+              <h2>{{ 'SURVEY_FORM.QUESTIONS_HEADING' | translate }}</h2>
+              <p>{{ 'SURVEY_FORM.QUESTIONS_HELP' | translate }}</p>
+            </div>
+            <span class="question-count">{{ questions.length }}</span>
+          </div>
+
+          <div formArrayName="questions" class="question-list">
+            <article
+              *ngFor="let question of questions.controls; let questionIndex = index"
+              [formGroupName]="questionIndex"
+              class="question-card"
+            >
+              <div class="question-card-header">
+                <span class="question-number">{{ questionIndex + 1 }}</span>
+                <span class="question-heading">{{ 'SURVEY_FORM.QUESTION_LABEL' | translate }} {{ questionIndex + 1 }}</span>
+                <button
+                  type="button"
+                  class="icon-button remove-question"
+                  [attr.aria-label]="'SURVEY_FORM.REMOVE_QUESTION' | translate"
+                  [title]="'SURVEY_FORM.REMOVE_QUESTION' | translate"
+                  (click)="removeQuestion(questionIndex)"
+                >×</button>
+              </div>
+
+              <div class="form-field">
+                <div class="label-row">
+                  <label [for]="'question-text-' + questionIndex">
+                    {{ 'SURVEY_FORM.QUESTION_TEXT_LABEL' | translate }} <span class="required-mark">*</span>
+                  </label>
+                  <span class="character-count">{{ question.controls.text.value.length }}/240</span>
+                </div>
+                <input
+                  [id]="'question-text-' + questionIndex"
+                  type="text"
+                  formControlName="text"
+                  maxlength="240"
+                  [placeholder]="'SURVEY_FORM.QUESTION_TEXT_PLACEHOLDER' | translate"
+                  [class.invalid]="submitted && question.controls.text.invalid"
+                >
+                <div *ngIf="submitted && question.controls.text.errors?.['required']" class="field-error">
+                  {{ 'SURVEY_FORM.QUESTION_TEXT_REQUIRED' | translate }}
+                </div>
+                <div *ngIf="submitted && question.controls.text.errors?.['maxlength']" class="field-error">
+                  {{ 'SURVEY_FORM.QUESTION_TEXT_TOO_LONG' | translate }}
+                </div>
+              </div>
+
+              <div class="question-settings">
+                <div class="form-field question-type-field">
+                  <label [for]="'question-type-' + questionIndex">{{ 'SURVEY_FORM.TYPE_LABEL' | translate }}</label>
+                  <select
+                    [id]="'question-type-' + questionIndex"
+                    formControlName="type"
+                    (change)="onQuestionTypeChange(question)"
+                  >
+                    <option *ngFor="let type of questionTypes" [ngValue]="type.value">{{ type.label | translate }}</option>
+                  </select>
+                </div>
+
+                <label class="required-toggle">
+                  <input type="checkbox" formControlName="required">
+                  <span class="toggle-track" aria-hidden="true"></span>
+                  <span>{{ 'SURVEY_FORM.REQUIRED_QUESTION' | translate }}</span>
+                </label>
+              </div>
+
+              <div *ngIf="isChoiceQuestion(question)" class="options-area">
+                <div class="options-title">{{ 'SURVEY_FORM.OPTIONS_LABEL' | translate }}</div>
+                <div formArrayName="options" class="option-list">
+                  <div *ngFor="let option of question.controls.options.controls; let optionIndex = index" class="option-row">
+                    <span class="option-marker" aria-hidden="true">{{ optionIndex + 1 }}</span>
+                    <input
+                      type="text"
+                      [formControlName]="optionIndex"
+                      maxlength="120"
+                      [placeholder]="'SURVEY_FORM.OPTION_PLACEHOLDER' | translate:{number: optionIndex + 1}"
+                      [class.invalid]="submitted && question.errors?.['emptyOption']"
+                    >
+                    <button
+                      type="button"
+                      class="icon-button remove-option"
+                      [attr.aria-label]="'SURVEY_FORM.REMOVE_OPTION' | translate"
+                      [title]="'SURVEY_FORM.REMOVE_OPTION' | translate"
+                      (click)="removeOption(question, optionIndex)"
+                    >×</button>
+                  </div>
+                </div>
+                <div *ngIf="submitted && question.errors?.['minimumOptions']" class="field-error">
+                  {{ 'SURVEY_FORM.MINIMUM_OPTIONS' | translate }}
+                </div>
+                <div *ngIf="submitted && question.errors?.['emptyOption']" class="field-error">
+                  {{ 'SURVEY_FORM.EMPTY_OPTION' | translate }}
+                </div>
+                <div *ngIf="submitted && question.errors?.['duplicateOptions']" class="field-error">
+                  {{ 'SURVEY_FORM.DUPLICATE_OPTIONS' | translate }}
+                </div>
+                <button type="button" class="add-option-button" (click)="addOption(question)">
+                  <span aria-hidden="true">+</span>
+                  {{ 'SURVEY_FORM.ADD_OPTION' | translate }}
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div *ngIf="submitted && questions.errors?.['minlength']" class="field-error question-array-error">
+            {{ 'SURVEY_FORM.AT_LEAST_ONE_QUESTION' | translate }}
+          </div>
+
+          <button type="button" class="add-question-button" (click)="addQuestion()">
+            <span aria-hidden="true">+</span>
+            {{ 'SURVEY_FORM.ADD_QUESTION' | translate }}
+          </button>
+        </section>
+
+        <div class="form-actions">
+          <a class="button button-secondary" routerLink="/main">{{ 'SURVEY_FORM.CANCEL' | translate }}</a>
+          <button type="submit" class="button button-primary">
+            <span aria-hidden="true">▣</span>
+            {{ 'SURVEY_FORM.SAVE_DRAFT' | translate }}
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <aside class="editor-sidebar">
+      <section class="sidebar-card preview-card">
+        <div class="sidebar-card-heading">
+          <div>
+            <p class="eyebrow">{{ 'SURVEY_FORM.PREVIEW_EYEBROW' | translate }}</p>
+            <h2>{{ 'SURVEY_FORM.PREVIEW_HEADING' | translate }}</h2>
+          </div>
+          <span class="draft-badge">{{ 'SURVEY_FORM.DRAFT_BADGE' | translate }}</span>
+        </div>
+
+        <div class="preview-content">
+          <h3>{{ surveyForm.controls.title.value.trim() || ('SURVEY_FORM.PREVIEW_TITLE_EMPTY' | translate) }}</h3>
+          <p class="preview-description">
+            {{ surveyForm.controls.description.value.trim() || ('SURVEY_FORM.PREVIEW_DESCRIPTION_EMPTY' | translate) }}
+          </p>
+          <div class="preview-meta">
+            <span class="meta-icon" aria-hidden="true">◷</span>
+            <span>{{ 'SURVEY_FORM.PREVIEW_DEADLINE' | translate }}</span>
+            <strong>
+              {{ surveyForm.controls.deadline.value
+                ? formatDeadline(surveyForm.controls.deadline.value)
+                : ('SURVEY_FORM.PREVIEW_NO_DEADLINE' | translate) }}
+            </strong>
+          </div>
+          <div class="preview-meta">
+            <span class="meta-icon" aria-hidden="true">≡</span>
+            <span>{{ 'SURVEY_FORM.PREVIEW_QUESTIONS' | translate }}</span>
+            <strong>{{ questions.length }}</strong>
+          </div>
+        </div>
+
+        <div class="local-note">
+          <span aria-hidden="true">◉</span>
+          {{ 'SURVEY_FORM.LOCAL_STORAGE_NOTE' | translate }}
+        </div>
+      </section>
+
+      <section class="sidebar-card drafts-card">
+        <div class="sidebar-card-heading">
+          <div>
+            <p class="eyebrow">{{ 'SURVEY_FORM.LOCAL_DRAFTS_EYEBROW' | translate }}</p>
+            <h2>{{ 'SURVEY_FORM.LOCAL_DRAFTS_HEADING' | translate }}</h2>
+          </div>
+          <span class="draft-count">{{ drafts.length }}</span>
+        </div>
+
+        <p *ngIf="drafts.length === 0" class="empty-drafts">{{ 'SURVEY_FORM.NO_LOCAL_DRAFTS' | translate }}</p>
+        <ul *ngIf="drafts.length > 0" class="draft-list">
+          <li *ngFor="let draft of drafts; trackBy: trackDraft" class="draft-item">
+            <span class="draft-dot" aria-hidden="true"></span>
+            <div class="draft-item-content">
+              <h3>{{ draft.title }}</h3>
+              <p>{{ 'SURVEY_FORM.DRAFT_QUESTION_COUNT' | translate:{count: draft.questions.length} }}</p>
+              <span class="draft-deadline">{{ formatDeadline(draft.deadline) }}</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
