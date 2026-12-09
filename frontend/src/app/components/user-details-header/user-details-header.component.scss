@@ -74,9 +74,10 @@
     margin-bottom: 1.5rem;
   }
   
-  .user-role, .user-employment {
+  .user-role, .user-employment, .user-languages, .user-competence-field {
     margin-bottom: 0.75rem;
     font-size: 1.1rem;
+    line-height: 1.5;
     
     .label {
       font-weight: 500;
@@ -86,6 +87,17 @@
     
     .value {
       color: #212529;
+    }
+  }
+
+  .user-languages, .user-competence-field {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+
+    .label {
+      margin-right: 0;
+      flex: 0 0 auto;
     }
   }
   

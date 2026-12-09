@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SurveyService } from '../../../core/services/survey/survey.service';
 import { SurveyDraft } from '../../../models/survey-draft.model';
 import { ActivatedRoute } from '@angular/router';
+import { LecturerNotificationsService } from '../../../core/services/lecturer-notifications/lecturer-notifications.service';
 
 @Component({
   selector: 'app-survey-inbox',
@@ -48,11 +49,17 @@ export class SurveyInboxComponent implements OnInit {
   form = new FormGroup<Record<string, FormControl<any>>>({});
 
   private requestedSurveyId = '';
+  private notificationId = '';
 
-  constructor(private readonly surveyService: SurveyService, private readonly route: ActivatedRoute) {}
+  constructor(
+    private readonly surveyService: SurveyService,
+    private readonly notificationsService: LecturerNotificationsService,
+    private readonly route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     this.requestedSurveyId = this.route.snapshot.queryParamMap.get('survey') || '';
+    this.notificationId = this.route.snapshot.queryParamMap.get('notification') || '';
     this.surveyService.getAvailable().subscribe({
       next: items => {
         this.surveys = items;
@@ -90,7 +97,12 @@ export class SurveyInboxComponent implements OnInit {
       .map((q: any) => ({ questionId: q._id, value: this.form.controls[q._id].value }));
     this.saving = true;
     this.surveyService.submitResponse(this.selected._id, answers).subscribe({
-      next: () => { this.surveys = this.surveys.filter(s => s._id !== this.selected._id); this.selected = null; this.saving = false; },
+      next: () => {
+        if (this.notificationId) this.notificationsService.markAsRead(this.notificationId);
+        this.surveys = this.surveys.filter(s => s._id !== this.selected._id);
+        this.selected = null;
+        this.saving = false;
+      },
       error: e => { this.error = e?.error?.message || 'Antwort konnte nicht gespeichert werden.'; this.saving = false; }
     });
   }

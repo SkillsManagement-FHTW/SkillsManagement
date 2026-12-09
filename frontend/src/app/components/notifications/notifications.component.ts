@@ -28,7 +28,12 @@ export class NotificationsComponent {
 
   selectNotification(notification: NotificationDisplay): void {
     if (notification.action === 'survey') {
-      this.router.navigate(['/surveys'], { queryParams: notification.survey ? { survey: notification.survey } : undefined });
+      this.router.navigate(['/surveys'], {
+        queryParams: {
+          ...(notification.survey ? { survey: notification.survey } : {}),
+          notification: notification.id
+        }
+      });
       return;
     }
     this.selectedNotification = notification;
