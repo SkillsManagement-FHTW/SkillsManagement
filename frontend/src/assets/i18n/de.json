@@ -346,6 +346,7 @@
     "FUTURE_SKILLS_MANAGE_PROGRESS": "Manage Progress",
     "NOTIFICATIONS": "Mitteilungen"
   },
+
   "NOTIFICATIONS": {
     "TITLE": "Mitteilungen",
     "TYPE": "Typ",
@@ -359,8 +360,36 @@
     "EXPIRED": "Abgelaufen",
     "OPEN_BUTTON": "Öffnen",
     "CLOSE_BUTTON": "Schließen",
-    "NO_NOTIFICATIONS": "Keine Mitteilungen vorhanden."
+    "NO_NOTIFICATIONS": "Keine Mitteilungen vorhanden.",
+
+    "BANNER_TITLE": "NEU FÜR DICH",
+    "BANNER_SINGLE": "Du hast {{count}} offene oder ungelesene Mitteilung.",
+    "BANNER_MULTIPLE": "Du hast {{count}} offene oder ungelesene Mitteilungen.",
+
+    "ACTION_REQUIRED": "Aktion erforderlich",
+    "JUST_READ": "Nur lesen",
+
+    "NEW": "Neu",
+    "IN_PROGRESS": "In Bearbeitung",
+    "COMPLETED": "Erledigt",
+
+    "CONFIRM_AS_READ": "Als gelesen bestätigen",
+    "READ_CONFIRMED": "Diese Information wurde als gelesen bestätigt.",
+
+    "SUPERVISION_YES": "Ja, ich kann betreuen",
+    "SUPERVISION_NO": "Nein, leider nicht",
+    "SUPERVISION_ACCEPTED": "Du hast bestätigt, dass du eine Bachelorarbeit betreuen kannst.",
+    "SUPERVISION_DECLINED": "Du hast angegeben, dass du derzeit keine Bachelorarbeit betreuen kannst.",
+
+    "MOCK_SURVEY_TITLE": "Test-Umfrage: Skill-Selbsteinschätzung",
+    "MOCK_SURVEY_QUESTION": "Wie schätzt du dein aktuelles Skill-Level ein?",
+    "MOCK_NOTICE": "Demo mit Mock-Daten: Es werden keine Antworten an das Backend gesendet.",
+    "MOCK_SURVEY_SUBMIT": "Test-Umfrage abschließen",
+    "SURVEY_COMPLETED": "Diese Umfrage wurde abgeschlossen.",
+
+    "EMPTY_SELECTION": "Wähle links eine Mitteilung aus, um die Details anzuzeigen."
   },
+
   "DIALOGS": {
     "CONFIRM_DELETE": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
     "CONFIRM_ACTION": "Sind Sie sicher, dass Sie diese Aktion ausführen möchten?",

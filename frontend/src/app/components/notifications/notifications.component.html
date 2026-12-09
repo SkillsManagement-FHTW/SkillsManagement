@@ -1,83 +1,232 @@
-<div class="content-container">
+<div class="notifications-page">
+  <!-- Banner -->
+  <div class="notifications-banner" *ngIf="pendingCount$ | async as count">
+    <strong>{{ "NOTIFICATIONS.BANNER_TITLE" | translate }}</strong>
 
-    <div class="content-header">
-        <h1>{{ 'NOTIFICATIONS.TITLE' | translate }}</h1>
-    </div>
+    <p *ngIf="count === 1">
+      {{ "NOTIFICATIONS.BANNER_SINGLE" | translate: { count: count } }}
+    </p>
 
-    <div class="content-body">
+    <p *ngIf="count !== 1">
+      {{ "NOTIFICATIONS.BANNER_MULTIPLE" | translate: { count: count } }}
+    </p>
+  </div>
 
-        <ng-container *ngIf="notifications$ | async as notifications">
+  <h1>{{ "NOTIFICATIONS.TITLE" | translate }}</h1>
 
-            <div class="alert alert-info" *ngIf="notifications.length === 0">
-                {{ 'NOTIFICATIONS.NO_NOTIFICATIONS' | translate }}
-            </div>
+  <div class="notifications-layout">
+    <!-- Linke Seite -->
+    <aside class="notifications-sidebar">
+      <ng-container *ngIf="notifications$ | async as notifications">
+        <button
+          *ngFor="let notification of notifications"
+          type="button"
+          class="notification-item"
+          [class.selected]="selectedNotification?.id === notification.id"
+          (click)="selectNotification(notification)"
+        >
+          <div class="notification-labels">
+            <span
+              class="notification-type"
+              [class.survey]="notification.type === 'survey'"
+            >
+              {{
+                (notification.type === "survey"
+                  ? "NOTIFICATIONS.SURVEY"
+                  : "NOTIFICATIONS.INFO"
+                ) | translate
+              }}
+            </span>
 
-            <div class="table-responsive" *ngIf="notifications.length > 0">
+            <span class="notification-state" [ngClass]="notification.progress">
+              {{
+                (notification.progress === "completed"
+                  ? "NOTIFICATIONS.COMPLETED"
+                  : notification.progress === "read"
+                    ? "NOTIFICATIONS.READ"
+                    : notification.progress === "in_progress"
+                      ? "NOTIFICATIONS.IN_PROGRESS"
+                      : "NOTIFICATIONS.NEW"
+                ) | translate
+              }}
+            </span>
+          </div>
 
-                <table class="table table-hover">
+          <strong>{{ notification.title }}</strong>
 
-                    <thead>
-                        <tr>
-                            <th>{{ 'NOTIFICATIONS.TYPE' | translate }}</th>
-                            <th>{{ 'NOTIFICATIONS.TITLE' | translate }}</th>
-                            <th>{{ 'NOTIFICATIONS.DEADLINE' | translate }}</th>
-                            <th>{{ 'NOTIFICATIONS.STATUS' | translate }}</th>
-                            <th>{{ 'NOTIFICATIONS.ACTION' | translate }}</th>
-                        </tr>
-                    </thead>
+          <small>
+            {{
+              (notification.category === "action_required"
+                ? "NOTIFICATIONS.ACTION_REQUIRED"
+                : "NOTIFICATIONS.JUST_READ"
+              ) | translate
+            }}
+          </small>
+        </button>
+      </ng-container>
+    </aside>
 
-                    <tbody>
-                        <tr *ngFor="let notification of notifications">
+    <!-- Rechte Seite -->
+    <section class="notification-content">
+      <ng-container *ngIf="selectedNotification; else emptySelection">
+        <span class="content-category">
+          {{
+            (selectedNotification.category === "action_required"
+              ? "NOTIFICATIONS.ACTION_REQUIRED"
+              : "NOTIFICATIONS.JUST_READ"
+            ) | translate
+          }}
+        </span>
 
-                            <td>
-                                {{ (notification.type === 'survey'
-                                ? 'NOTIFICATIONS.SURVEY'
-                                : 'NOTIFICATIONS.INFO') | translate }}
-                            </td>
+        <h2>{{ selectedNotification.title }}</h2>
 
-                            <td>{{ notification.title }}</td>
+        <p>{{ selectedNotification.description }}</p>
 
-                            <td>
-                                {{ notification.deadline | date:'dd.MM.yyyy' }}
-                            </td>
+        <p *ngIf="selectedNotification.deadline">
+          <strong>{{ "NOTIFICATIONS.DEADLINE" | translate }}:</strong>
+          {{ selectedNotification.deadline | date: "dd.MM.yyyy" }}
+        </p>
 
-                            <td>
-                                <span class="status-badge" [ngClass]="notification.status">
+        <!-- Just Read -->
+        <div
+          class="notification-action"
+          *ngIf="selectedNotification.category === 'just_read'"
+        >
+          <button
+            *ngIf="selectedNotification.progress === 'unread'"
+            type="button"
+            class="btn-confirm"
+            (click)="confirmAsRead()"
+          >
+            {{ "NOTIFICATIONS.CONFIRM_AS_READ" | translate }}
+          </button>
 
-                                    {{ (notification.status === 'open'
-                                    ? 'NOTIFICATIONS.OPEN'
-                                    : notification.status === 'read'
-                                    ? 'NOTIFICATIONS.READ'
-                                    : 'NOTIFICATIONS.EXPIRED') | translate }}
-
-                                </span>
-                            </td>
-
-                            <td>
-                                <button class="btn-open" (click)="openNotification(notification)">
-                                    {{ 'NOTIFICATIONS.OPEN_BUTTON' | translate }}
-                                </button>
-                            </td>
-
-                        </tr>
-                    </tbody>
-
-                </table>
-            </div>
-
-        </ng-container>
-
-        <div class="notification-details" *ngIf="selectedNotification">
-
-            <h2>{{ selectedNotification.title }}</h2>
-
-            <p>{{ selectedNotification.description }}</p>
-
-            <button class="btn-close" (click)="closeNotification()">
-                {{ 'NOTIFICATIONS.CLOSE_BUTTON' | translate }}
-            </button>
-
+          <div
+            *ngIf="selectedNotification.progress === 'read'"
+            class="read-confirmation"
+          >
+            <span>✓</span>
+            {{ "NOTIFICATIONS.READ_CONFIRMED" | translate }}
+          </div>
         </div>
 
-    </div>
+        <!-- Bachelorarbeitsbetreuung -->
+        <div
+          class="notification-action"
+          *ngIf="selectedNotification.action === 'thesis_supervision'"
+        >
+          <ng-container *ngIf="selectedNotification.progress !== 'completed'">
+            <div class="supervision-buttons">
+              <button
+                type="button"
+                class="btn-confirm"
+                (click)="answerSupervision('yes')"
+              >
+                {{ "NOTIFICATIONS.SUPERVISION_YES" | translate }}
+              </button>
+
+              <button
+                type="button"
+                class="btn-decline"
+                (click)="answerSupervision('no')"
+              >
+                {{ "NOTIFICATIONS.SUPERVISION_NO" | translate }}
+              </button>
+            </div>
+          </ng-container>
+
+          <div
+            *ngIf="selectedNotification.progress === 'completed'"
+            class="read-confirmation"
+          >
+            <span>✓</span>
+
+            <p *ngIf="selectedNotification.supervisionAnswer === 'yes'">
+              {{ "NOTIFICATIONS.SUPERVISION_ACCEPTED" | translate }}
+            </p>
+
+            <p *ngIf="selectedNotification.supervisionAnswer === 'no'">
+              {{ "NOTIFICATIONS.SUPERVISION_DECLINED" | translate }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Mock-Umfrage -->
+        <div
+          class="notification-action"
+          *ngIf="selectedNotification.action === 'survey'"
+        >
+          <ng-container *ngIf="selectedNotification.progress !== 'completed'">
+            <p>
+              <strong>{{
+                "NOTIFICATIONS.MOCK_SURVEY_TITLE" | translate
+              }}</strong>
+            </p>
+
+            <p>{{ "NOTIFICATIONS.MOCK_SURVEY_QUESTION" | translate }}</p>
+
+            <div class="survey-options">
+              <label>
+                <input
+                  type="radio"
+                  name="skillLevel"
+                  [checked]="surveyAnswer === 'Beginner'"
+                  (change)="selectSurveyAnswer('Beginner')"
+                />
+                {{ "SKILL_LEVELS.Beginner" | translate }}
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="skillLevel"
+                  [checked]="surveyAnswer === 'Intermediate'"
+                  (change)="selectSurveyAnswer('Intermediate')"
+                />
+                {{ "SKILL_LEVELS.Intermediate" | translate }}
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="skillLevel"
+                  [checked]="surveyAnswer === 'Advanced'"
+                  (change)="selectSurveyAnswer('Advanced')"
+                />
+                {{ "SKILL_LEVELS.Advanced" | translate }}
+              </label>
+            </div>
+
+            <p class="mock-notice">
+              {{ "NOTIFICATIONS.MOCK_NOTICE" | translate }}
+            </p>
+
+            <button
+              type="button"
+              class="btn-confirm"
+              [disabled]="!surveyAnswer"
+              (click)="submitMockSurvey()"
+            >
+              {{ "NOTIFICATIONS.MOCK_SURVEY_SUBMIT" | translate }}
+            </button>
+          </ng-container>
+
+          <div
+            *ngIf="selectedNotification.progress === 'completed'"
+            class="read-confirmation"
+          >
+            <span>✓</span>
+            {{ "NOTIFICATIONS.SURVEY_COMPLETED" | translate }}
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Noch keine Mitteilung ausgewählt -->
+      <ng-template #emptySelection>
+        <div class="empty-selection">
+          <p>{{ "NOTIFICATIONS.EMPTY_SELECTION" | translate }}</p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
 </div>

@@ -1,3 +1,4 @@
+
 {
   "COMMON": {
     "LOADING": "Loading...",
@@ -361,7 +362,27 @@
     "EXPIRED": "Expired",
     "OPEN_BUTTON": "Open",
     "CLOSE_BUTTON": "Close",
-    "NO_NOTIFICATIONS": "No notifications available."
+    "NO_NOTIFICATIONS": "No notifications available.",
+    "BANNER_TITLE": "NEW FOR YOU",
+    "BANNER_SINGLE": "You have {{count}} open or unread notification.",
+    "BANNER_MULTIPLE": "You have {{count}} open or unread notifications.",
+    "ACTION_REQUIRED": "Action Required",
+    "JUST_READ": "Just Read",
+    "NEW": "New",
+    "IN_PROGRESS": "In Progress",
+    "COMPLETED": "Completed",
+    "CONFIRM_AS_READ": "Confirm as Read",
+    "READ_CONFIRMED": "This information has been marked as read.",
+    "SUPERVISION_YES": "Yes, I can supervise",
+    "SUPERVISION_NO": "No, unfortunately not",
+    "SUPERVISION_ACCEPTED": "You confirmed that you can supervise a bachelor's thesis.",
+    "SUPERVISION_DECLINED": "You indicated that you are currently unable to supervise a bachelor's thesis.",
+    "MOCK_SURVEY_TITLE": "Test Survey: Skill Self-Assessment",
+    "MOCK_SURVEY_QUESTION": "How would you rate your current skill level?",
+    "MOCK_NOTICE": "Demo with mock data: No answers are sent to the backend.",
+    "MOCK_SURVEY_SUBMIT": "Complete Test Survey",
+    "SURVEY_COMPLETED": "This survey has been completed.",
+    "EMPTY_SELECTION": "Select a notification on the left to view its details."
   },
   "DIALOGS": {
     "CONFIRM_DELETE": "Are you sure you want to delete this item?",
@@ -531,7 +552,7 @@
     "DUPLICATE_NAME_ERROR": "A skill with the name \"{skillName}\" already exists. Please choose a different name.",
     "SUCCESS_TITLE": "Success",
     "ROOT_SKILL_ADDED_SUCCESS": "Root skill has been successfully added!",
-    "CHILD_SKILL_ADDED_SUCCESS": "Child skill has been successfully added!",
+    "CHILD_SKILL_ADDED_SUCCESS": "Subcategory has been successfully added!",
     "SEARCH_PLACEHOLDER": "Search skills...",
     "SEARCH_RESULTS": "Search Results",
     "NO_SEARCH_RESULTS": "No skills found"
