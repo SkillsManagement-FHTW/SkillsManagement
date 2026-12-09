@@ -19,9 +19,11 @@ import { InactiveUsersComponent } from './components/inactive-users/inactive-use
 import { SkillEditComponent } from './components/skill-edit/skill-edit.component';
 import { NoAuthGuard } from './core/guards/no-auth.guard';
 import { LecturerGuard } from './core/guards/lecturer.guard';
+import { CreateSurveyComponent } from './components/surveys/create-survey/create-survey.component';
 
 export const routes: Routes = [
     { path: 'main', component: MainPageComponent },
+    { path: 'admin/surveys/new', component: CreateSurveyComponent, canActivate: [AuthGuard, FutureSkillsGuard] },
     { path: 'user', component: UserComponent, canActivate: [AuthGuard, AdminGuard] },
     { path: 'login', component: LoginComponent, canActivate: [NoAuthGuard] },
     { path: 'register', component: RegisterComponent, canActivate: [NoAuthGuard] },
