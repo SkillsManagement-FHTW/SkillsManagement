@@ -53,6 +53,13 @@ export const API_CONFIG = {
     notifications: {
       all: '/notifications',
       markAsRead: (id: string) => `/notifications/${id}/read`
+    },
+    surveys: {
+      all: '/surveys',
+      available: '/surveys/available',
+      create: '/surveys',
+      publish: (id: string) => `/surveys/${id}/publish`,
+      responses: (id: string) => `/surveys/${id}/responses`
     }
     //  API-Endpoints
   }

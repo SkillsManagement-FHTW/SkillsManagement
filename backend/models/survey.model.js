@@ -52,6 +52,14 @@ const surveyModel = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
     }],
+    responses: [{
+        respondent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        answers: [{
+            questionId: { type: mongoose.Schema.Types.ObjectId, required: true },
+            value: { type: mongoose.Schema.Types.Mixed, required: true }
+        }],
+        submittedAt: { type: Date, default: Date.now }
+    }],
     status: {
         type: String,
         enum: ['draft', 'published', 'closed'],

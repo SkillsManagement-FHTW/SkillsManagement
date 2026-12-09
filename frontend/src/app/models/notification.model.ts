@@ -5,4 +5,5 @@ export interface Notification {
   deadline?: string | Date;
   status: 'open' | 'read' | 'expired';
   description: string;
+  survey?: string;
 }

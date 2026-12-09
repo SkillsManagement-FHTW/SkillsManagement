@@ -8,11 +8,13 @@ export interface SurveyDraftQuestion {
 }
 
 export interface SurveyDraft {
-  id: string;
+  _id: string;
   title: string;
   description: string;
   deadline: string;
   questions: SurveyDraftQuestion[];
-  status: 'draft';
+  recipients?: string[];
+  anonymous?: boolean;
+  status: 'draft' | 'published' | 'closed';
   createdAt: string;
 }

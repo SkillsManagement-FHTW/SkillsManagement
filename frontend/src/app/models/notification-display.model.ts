@@ -16,6 +16,7 @@ export type NotificationAction =
 export interface NotificationDisplay {
   id: string;
   type: 'survey' | 'info';
+  survey?: string;
   category: NotificationCategory;
   action: NotificationAction;
 

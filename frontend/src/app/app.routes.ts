@@ -20,10 +20,14 @@ import { SkillEditComponent } from './components/skill-edit/skill-edit.component
 import { NoAuthGuard } from './core/guards/no-auth.guard';
 import { LecturerGuard } from './core/guards/lecturer.guard';
 import { CreateSurveyComponent } from './components/surveys/create-survey/create-survey.component';
+import { SurveyInboxComponent } from './components/surveys/survey-inbox/survey-inbox.component';
+import { SurveyResultsComponent } from './components/surveys/survey-results/survey-results.component';
 
 export const routes: Routes = [
     { path: 'main', component: MainPageComponent },
     { path: 'admin/surveys/new', component: CreateSurveyComponent, canActivate: [AuthGuard, FutureSkillsGuard] },
+    { path: 'surveys', component: SurveyInboxComponent, canActivate: [AuthGuard, LecturerGuard] },
+    { path: 'admin/surveys/results', component: SurveyResultsComponent, canActivate: [AuthGuard, FutureSkillsGuard] },
     { path: 'user', component: UserComponent, canActivate: [AuthGuard, AdminGuard] },
     { path: 'login', component: LoginComponent, canActivate: [NoAuthGuard] },
     { path: 'register', component: RegisterComponent, canActivate: [NoAuthGuard] },

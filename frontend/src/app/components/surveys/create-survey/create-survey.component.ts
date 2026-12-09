@@ -1,10 +1,14 @@
 import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SurveyDraft, SurveyDraftQuestion, SurveyQuestionType } from '../../../models/survey-draft.model';
-import { SurveyDraftService } from '../../../core/services/survey-draft.service';
+import { SurveyService } from '../../../core/services/survey/survey.service';
+import { UserService } from '../../../core/services/user/user.service';
+import { User } from '../../../models/user.model';
+import { UserRole } from '../../../models/enums/user-roles.enum';
 
 interface QuestionControls {
   text: FormControl<string>;
@@ -20,6 +24,7 @@ interface SurveyFormControls {
   description: FormControl<string>;
   deadline: FormControl<string>;
   questions: FormArray<QuestionForm>;
+  anonymous: FormControl<boolean>;
 }
 
 type SurveyForm = FormGroup<SurveyFormControls>;
@@ -88,20 +93,29 @@ export class CreateSurveyComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, futureDateValidator]
     }),
-    questions: new FormArray<QuestionForm>([], { validators: [Validators.minLength(1)] })
+    questions: new FormArray<QuestionForm>([], { validators: [Validators.minLength(1)] }),
+    anonymous: new FormControl(false, { nonNullable: true })
   });
 
   drafts: SurveyDraft[] = [];
   submitted = false;
   savedLocally = false;
   storageError = '';
+  saving = false;
+  publishing = '';
+  lecturers: User[] = [];
+  selectedRecipients: string[] = [];
 
-  constructor(private readonly surveyDraftService: SurveyDraftService) {
+  constructor(private readonly surveyService: SurveyService, private readonly userService: UserService) {
     this.addQuestion(false);
   }
 
   ngOnInit(): void {
     this.loadDrafts();
+    this.userService.getAllUsers().subscribe({
+      next: users => this.lecturers = users.filter(user => user.role === UserRole.LECTURER),
+      error: () => this.storageError = 'Lehrende konnten nicht geladen werden.'
+    });
   }
 
   get questions(): FormArray<QuestionForm> {
@@ -164,20 +178,42 @@ export class CreateSurveyComponent implements OnInit {
         : question.options.map(option => option.trim())
     }));
 
-    try {
-      this.drafts = this.surveyDraftService.saveDraft({
+    this.saving = true;
+    this.surveyService.create({
         title: value.title.trim(),
         description: value.description.trim(),
         deadline: value.deadline,
-        questions
+        questions,
+        recipients: this.selectedRecipients,
+        anonymous: value.anonymous
+      }).pipe(finalize(() => this.saving = false)).subscribe({
+        next: survey => {
+          this.drafts = [survey, ...this.drafts];
+          this.savedLocally = true;
+          this.resetForm();
+        },
+        error: error => {
+          this.storageError = error?.error?.message || 'The survey draft could not be saved.';
+        }
       });
-      this.savedLocally = true;
-      this.resetForm();
-    } catch (error) {
-      this.storageError = error instanceof Error
-        ? error.message
-        : 'The survey draft could not be saved in this browser.';
-    }
+  }
+
+  toggleRecipient(id: string, checked: boolean): void {
+    this.selectedRecipients = checked
+      ? [...new Set([...this.selectedRecipients, id])]
+      : this.selectedRecipients.filter(recipientId => recipientId !== id);
+  }
+
+  userId(user: User): string {
+    return user._id ?? user.id;
+  }
+
+  publish(draft: SurveyDraft): void {
+    this.publishing = draft._id;
+    this.surveyService.publish(draft._id).pipe(finalize(() => this.publishing = '')).subscribe({
+      next: published => this.drafts = this.drafts.map(item => item._id === published._id ? published : item),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht veröffentlicht werden.'
+    });
   }
 
   formatDeadline(deadline: string): string {
@@ -186,7 +222,7 @@ export class CreateSurveyComponent implements OnInit {
   }
 
   trackDraft(_index: number, draft: SurveyDraft): string {
-    return draft.id;
+    return draft._id;
   }
 
   private createQuestion(): QuestionForm {
@@ -202,19 +238,18 @@ export class CreateSurveyComponent implements OnInit {
   }
 
   private loadDrafts(): void {
-    try {
-      this.drafts = this.surveyDraftService.getDrafts();
-    } catch (error) {
-      this.storageError = error instanceof Error
-        ? error.message
-        : 'Saved survey drafts could not be loaded from this browser.';
-    }
+    this.surveyService.getMine().subscribe({
+      next: surveys => this.drafts = surveys,
+      error: error => this.storageError = error?.error?.message || 'Saved surveys could not be loaded.'
+    });
   }
 
   private resetForm(): void {
     this.surveyForm.controls.title.setValue('');
     this.surveyForm.controls.description.setValue('');
     this.surveyForm.controls.deadline.setValue('');
+    this.surveyForm.controls.anonymous.setValue(false);
+    this.selectedRecipients = [];
     this.questions.clear();
     this.addQuestion(false);
     this.surveyForm.markAsPristine();

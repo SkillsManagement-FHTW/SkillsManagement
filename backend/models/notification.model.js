@@ -7,6 +7,11 @@ const notificationModel = new mongoose.Schema({
         required: true,
         index: true
     },
+    survey: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Survey',
+        default: null
+    },
     type: {
         type: String,
         enum: ['survey', 'info'],

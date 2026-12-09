@@ -7,18 +7,27 @@ import {
     createSurvey,
     updateSurvey,
     deleteSurvey,
-    publishSurvey
+    publishSurvey,
+    getPublishedSurveysForCurrentUser,
+    getSurveyForCurrentUser,
+    submitSurveyResponse,
+    getSurveyResponses
 } from '../controllers/survey.controller.js'
 
 const router = express.Router()
 const managersOnly = authorizeRole([roleEnum.ADMIN, roleEnum.COMPETENCE_LEADER])
+const lecturersOnly = authorizeRole([roleEnum.LECTURER])
 
-router.use(authenticateToken, managersOnly)
-router.get('/', getAllSurveys)
-router.get('/:id', getSurveyById)
-router.post('/', createSurvey)
-router.put('/:id', updateSurvey)
-router.delete('/:id', deleteSurvey)
-router.post('/:id/publish', publishSurvey)
+router.use(authenticateToken)
+router.get('/available', lecturersOnly, getPublishedSurveysForCurrentUser)
+router.get('/available/:id', lecturersOnly, getSurveyForCurrentUser)
+router.post('/:id/responses', lecturersOnly, submitSurveyResponse)
+router.get('/:id/responses', managersOnly, getSurveyResponses)
+router.get('/', managersOnly, getAllSurveys)
+router.get('/:id', managersOnly, getSurveyById)
+router.post('/', managersOnly, createSurvey)
+router.put('/:id', managersOnly, updateSurvey)
+router.delete('/:id', managersOnly, deleteSurvey)
+router.post('/:id/publish', managersOnly, publishSurvey)
 
 export default router

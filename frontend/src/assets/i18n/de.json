@@ -314,7 +314,7 @@
     "DRAFT_QUESTION_COUNT": "{{count}} Fragen",
     "SAVE_DRAFT": "Entwurf speichern",
     "CANCEL": "Abbrechen",
-    "SAVED_SUCCESS": "Der Umfrageentwurf wurde lokal in diesem Browser gespeichert.",
+    "SAVED_SUCCESS": "Der Umfrageentwurf wurde in der Datenbank gespeichert.",
     "STORAGE_ERROR": "Der lokale Entwurf konnte nicht geladen oder gespeichert werden. Prüfe den Browserspeicher und versuche es erneut."
   },
   "NAVIGATION": {

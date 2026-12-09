@@ -317,7 +317,7 @@
     "DRAFT_QUESTION_COUNT": "{{count}} questions",
     "SAVE_DRAFT": "Save draft",
     "CANCEL": "Cancel",
-    "SAVED_SUCCESS": "The survey draft has been saved locally in this browser.",
+    "SAVED_SUCCESS": "The survey draft has been saved to the database.",
     "STORAGE_ERROR": "The local draft could not be loaded or saved. Check browser storage and try again."
   },
   "NAVIGATION": {

@@ -1,6 +1,6 @@
 import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import request from 'supertest';
+import { request } from './helpers/http-request.js';
 
 import app from '../app.js';
 import roleEnum from '../models/enums/role.enum.js';
