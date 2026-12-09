@@ -104,7 +104,7 @@ export class NotificationsComponent {
       id: notification._id,
       type: notification.type,
       survey: notification.survey,
-      category: notification.type === 'survey' ? 'action_required' : 'just_read',
+      category: notification.category,
       action: notification.type === 'survey' ? 'survey' : 'none',
       title: notification.title,
       description: notification.description,

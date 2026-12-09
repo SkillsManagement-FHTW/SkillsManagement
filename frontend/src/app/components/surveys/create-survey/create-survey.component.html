@@ -102,6 +102,28 @@
           </div>
 
           <div class="form-field">
+            <label for="audience-mode">Zielgruppe</label>
+            <select id="audience-mode" formControlName="audienceMode">
+              <option *ngFor="let mode of audienceModes" [ngValue]="mode.value">{{ mode.label }}</option>
+            </select>
+            <small class="field-help">Die Zielgruppe wird beim Veröffentlichen serverseitig aufgelöst.</small>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'competence_field'">
+            <label for="audience-competence-field">Kompetenzfeld</label>
+            <select id="audience-competence-field" formControlName="competenceField">
+              <option *ngFor="let field of competenceFields" [value]="field">{{ field }}</option>
+            </select>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'role'">
+            <label for="audience-role">Rolle</label>
+            <select id="audience-role" formControlName="audienceRole">
+              <option *ngFor="let role of audienceRoles" [value]="role">{{ role }}</option>
+            </select>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'selected_users'">
             <label>{{ 'SURVEY_FORM.RECIPIENTS_LABEL' | translate }}</label>
             <small class="field-help">Lege fest, welche Lehrenden die Umfrage erhalten.</small>
             <div class="recipient-list">
@@ -309,12 +331,30 @@
               <button
                 *ngIf="draft.status === 'draft'"
                 type="button"
+                class="button button-secondary"
+                (click)="editDraft(draft)"
+              >Bearbeiten</button>
+              <button
+                *ngIf="draft.status === 'draft'"
+                type="button"
                 class="button button-primary"
                 [disabled]="publishing === draft._id"
                 (click)="publish(draft)"
               >
                 Veröffentlichen
               </button>
+              <button
+                *ngIf="draft.status === 'draft'"
+                type="button"
+                class="button button-secondary"
+                (click)="deleteDraft(draft)"
+              >Löschen</button>
+              <button
+                *ngIf="draft.status === 'published'"
+                type="button"
+                class="button button-secondary"
+                (click)="close(draft)"
+              >Schließen</button>
             </div>
           </li>
         </ul>

@@ -1,5 +1,5 @@
 import * as surveyRepository from '../repositories/survey.repository.js'
-import { createNotification } from './notification.service.js'
+import { createNotification, expireNotificationsForSurvey } from './notification.service.js'
 
 export const getAllSurveys = (user) => surveyRepository.findAllSurveys(user)
 
@@ -22,17 +22,25 @@ export const updateSurvey = (surveyId, user, updateData) =>
 export const deleteSurvey = (surveyId, user) => surveyRepository.deleteSurvey(surveyId, user)
 
 export const publishSurvey = async (surveyId, user) => {
-    const survey = await surveyRepository.publishSurvey(surveyId, user)
+    const draft = await surveyRepository.findSurveyById(surveyId)
+    if (!draft) return null
+    const recipients = await surveyRepository.resolveAudience(draft)
+    if (!recipients.length) return { error: 'empty_audience' }
+    const publishedSurvey = await surveyRepository.publishSurvey(surveyId, user)
 
-    if (!survey) {
+    if (!publishedSurvey) {
         return null
     }
+
+    await surveyRepository.setRecipients(surveyId, recipients.map(recipient => recipient._id))
+    const survey = await surveyRepository.findSurveyById(surveyId)
 
     await Promise.all(survey.recipients.map(recipient =>
         createNotification({
             recipient: recipient._id,
             survey: survey._id,
             type: 'survey',
+            category: 'action_required',
             title: survey.title,
             description: survey.description || 'Eine neue Umfrage ist verfügbar.',
             deadline: survey.deadline,
@@ -40,6 +48,12 @@ export const publishSurvey = async (surveyId, user) => {
         })
     ))
 
+    return survey
+}
+
+export const closeSurvey = async (surveyId, user) => {
+    const survey = await surveyRepository.closeSurvey(surveyId, user)
+    if (survey) await expireNotificationsForSurvey(surveyId)
     return survey
 }
 

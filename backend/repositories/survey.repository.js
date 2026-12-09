@@ -1,4 +1,5 @@
 import Survey from '../models/survey.model.js'
+import User from '../models/user.model.js'
 
 const isAdmin = (user) => String(user.role).toLowerCase() === 'admin'
 
@@ -62,3 +63,31 @@ export const publishSurvey = (surveyId, user) =>
         { new: true, runValidators: true }
     )
         .populate('recipients', 'username firstName lastName email')
+
+export const resolveAudience = async (survey) => {
+    const audience = survey.targetAudience || { mode: 'selected_users' }
+    if (audience.mode === 'all_lecturers') {
+        return User.find({ role: 'lecturer', isActive: true }).select('_id')
+    }
+    if (audience.mode === 'competence_field') {
+        return User.find({ role: 'lecturer', competenceField: audience.competenceField, isActive: true }).select('_id')
+    }
+    if (audience.mode === 'role') {
+        return User.find({ role: audience.role, isActive: true }).select('_id')
+    }
+    const selectedIds = audience.userIds?.length
+        ? audience.userIds
+        : survey.recipients.map(recipient => recipient._id ?? recipient)
+    return User.find({ _id: { $in: selectedIds }, isActive: true }).select('_id')
+
+}
+
+export const setRecipients = (surveyId, recipientIds) =>
+    Survey.findByIdAndUpdate(surveyId, { recipients: recipientIds }, { new: true })
+
+export const closeSurvey = (surveyId, user) =>
+    Survey.findOneAndUpdate(
+        isAdmin(user) ? { _id: surveyId, status: 'published' } : { _id: surveyId, createdBy: user.id, status: 'published' },
+        { status: 'closed' },
+        { new: true }
+    )

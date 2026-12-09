@@ -12,3 +12,6 @@ export const markNotificationAsRead = (notificationId, userId) =>
 
 export const createNotification = (notificationData) =>
     new Notification(notificationData).save()
+
+export const expireNotificationsForSurvey = (surveyId) =>
+    Notification.updateMany({ survey: surveyId, status: 'open' }, { status: 'expired' })

@@ -8,6 +8,7 @@ import {
     updateSurvey,
     deleteSurvey,
     publishSurvey,
+    closeSurvey,
     getPublishedSurveysForCurrentUser,
     getSurveyForCurrentUser,
     submitSurveyResponse,
@@ -29,5 +30,6 @@ router.post('/', managersOnly, createSurvey)
 router.put('/:id', managersOnly, updateSurvey)
 router.delete('/:id', managersOnly, deleteSurvey)
 router.post('/:id/publish', managersOnly, publishSurvey)
+router.post('/:id/close', managersOnly, closeSurvey)
 
 export default router

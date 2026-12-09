@@ -4,11 +4,12 @@ import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { SurveyDraft, SurveyDraftQuestion, SurveyQuestionType } from '../../../models/survey-draft.model';
+import { SurveyAudienceMode, SurveyDraft, SurveyDraftQuestion, SurveyQuestionType } from '../../../models/survey-draft.model';
 import { SurveyService } from '../../../core/services/survey/survey.service';
 import { UserService } from '../../../core/services/user/user.service';
 import { User } from '../../../models/user.model';
 import { UserRole } from '../../../models/enums/user-roles.enum';
+import { CompetenceField } from '../../../models/enums/competence-field.enum';
 
 interface QuestionControls {
   text: FormControl<string>;
@@ -25,6 +26,9 @@ interface SurveyFormControls {
   deadline: FormControl<string>;
   questions: FormArray<QuestionForm>;
   anonymous: FormControl<boolean>;
+  audienceMode: FormControl<SurveyAudienceMode>;
+  competenceField: FormControl<string>;
+  audienceRole: FormControl<string>;
 }
 
 type SurveyForm = FormGroup<SurveyFormControls>;
@@ -94,7 +98,10 @@ export class CreateSurveyComponent implements OnInit {
       validators: [Validators.required, futureDateValidator]
     }),
     questions: new FormArray<QuestionForm>([], { validators: [Validators.minLength(1)] }),
-    anonymous: new FormControl(false, { nonNullable: true })
+    anonymous: new FormControl(false, { nonNullable: true }),
+    audienceMode: new FormControl<SurveyAudienceMode>('selected_users', { nonNullable: true }),
+    competenceField: new FormControl(CompetenceField.FIELD_1, { nonNullable: true }),
+    audienceRole: new FormControl(UserRole.LECTURER, { nonNullable: true })
   });
 
   drafts: SurveyDraft[] = [];
@@ -105,6 +112,15 @@ export class CreateSurveyComponent implements OnInit {
   publishing = '';
   lecturers: User[] = [];
   selectedRecipients: string[] = [];
+  editingId = '';
+  readonly audienceModes = [
+    { value: 'selected_users' as SurveyAudienceMode, label: 'Einzelne Lehrende' },
+    { value: 'competence_field' as SurveyAudienceMode, label: 'Kompetenzfeld' },
+    { value: 'role' as SurveyAudienceMode, label: 'Rolle' },
+    { value: 'all_lecturers' as SurveyAudienceMode, label: 'Alle aktiven Lehrenden' }
+  ];
+  readonly competenceFields = Object.values(CompetenceField);
+  readonly audienceRoles = [UserRole.LECTURER, UserRole.COMPETENCE_LEADER, UserRole.ADMIN];
 
   constructor(private readonly surveyService: SurveyService, private readonly userService: UserService) {
     this.addQuestion(false);
@@ -185,10 +201,18 @@ export class CreateSurveyComponent implements OnInit {
         deadline: value.deadline,
         questions,
         recipients: this.selectedRecipients,
-        anonymous: value.anonymous
+        anonymous: value.anonymous,
+        targetAudience: {
+          mode: value.audienceMode,
+          userIds: value.audienceMode === 'selected_users' ? this.selectedRecipients : [],
+          competenceField: value.audienceMode === 'competence_field' ? value.competenceField : undefined,
+          role: value.audienceMode === 'role' ? value.audienceRole : undefined
+        }
       }).pipe(finalize(() => this.saving = false)).subscribe({
         next: survey => {
-          this.drafts = [survey, ...this.drafts];
+          this.drafts = this.editingId
+            ? this.drafts.map(item => item._id === survey._id ? survey : item)
+            : [survey, ...this.drafts];
           this.savedLocally = true;
           this.resetForm();
         },
@@ -213,6 +237,44 @@ export class CreateSurveyComponent implements OnInit {
     this.surveyService.publish(draft._id).pipe(finalize(() => this.publishing = '')).subscribe({
       next: published => this.drafts = this.drafts.map(item => item._id === published._id ? published : item),
       error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht veröffentlicht werden.'
+    });
+  }
+
+  editDraft(draft: SurveyDraft): void {
+    if (draft.status !== 'draft') return;
+    const source = draft as SurveyDraft & { questions: Array<any>; targetAudience?: any };
+    this.editingId = draft._id;
+    this.surveyForm.patchValue({
+      title: draft.title,
+      description: draft.description,
+      deadline: draft.deadline.slice(0, 10),
+      anonymous: draft.anonymous ?? false,
+      audienceMode: source.targetAudience?.mode ?? 'selected_users',
+      competenceField: source.targetAudience?.competenceField ?? CompetenceField.FIELD_1,
+      audienceRole: source.targetAudience?.role ?? UserRole.LECTURER
+    });
+    this.selectedRecipients = source.targetAudience?.userIds ?? draft.recipients as string[] ?? [];
+    this.questions.clear();
+    for (const question of source.questions) {
+      const control = this.createQuestion();
+      control.patchValue({ text: question.text, type: question.type, required: question.required });
+      for (const option of question.options ?? []) control.controls.options.push(new FormControl(option, { nonNullable: true }));
+      this.questions.push(control);
+    }
+  }
+
+  deleteDraft(draft: SurveyDraft): void {
+    if (!confirm(`Survey "${draft.title}" löschen?`)) return;
+    this.surveyService.delete(draft._id).subscribe({
+      next: () => this.drafts = this.drafts.filter(item => item._id !== draft._id),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht gelöscht werden.'
+    });
+  }
+
+  close(draft: SurveyDraft): void {
+    this.surveyService.close(draft._id).subscribe({
+      next: closed => this.drafts = this.drafts.map(item => item._id === closed._id ? closed : item),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht geschlossen werden.'
     });
   }
 
@@ -249,7 +311,11 @@ export class CreateSurveyComponent implements OnInit {
     this.surveyForm.controls.description.setValue('');
     this.surveyForm.controls.deadline.setValue('');
     this.surveyForm.controls.anonymous.setValue(false);
+    this.surveyForm.controls.audienceMode.setValue('selected_users');
+    this.surveyForm.controls.competenceField.setValue(CompetenceField.FIELD_1);
+    this.surveyForm.controls.audienceRole.setValue(UserRole.LECTURER);
     this.selectedRecipients = [];
+    this.editingId = '';
     this.questions.clear();
     this.addQuestion(false);
     this.surveyForm.markAsPristine();

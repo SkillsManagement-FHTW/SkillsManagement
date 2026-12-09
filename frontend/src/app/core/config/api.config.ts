@@ -59,6 +59,9 @@ export const API_CONFIG = {
       available: '/surveys/available',
       create: '/surveys',
       publish: (id: string) => `/surveys/${id}/publish`,
+      update: (id: string) => `/surveys/${id}`,
+      delete: (id: string) => `/surveys/${id}`,
+      close: (id: string) => `/surveys/${id}/close`,
       responses: (id: string) => `/surveys/${id}/responses`
     }
     //  API-Endpoints

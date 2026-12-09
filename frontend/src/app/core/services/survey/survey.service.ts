@@ -33,6 +33,18 @@ export class SurveyService {
     return this.http.post<SurveyDraft>(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.surveys.publish(id)}`, {}, { headers: this.headers() });
   }
 
+  update(id: string, draft: Partial<SurveyDraft>): Observable<SurveyDraft> {
+    return this.http.put<SurveyDraft>(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.surveys.update(id)}`, draft, { headers: this.headers() });
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.surveys.delete(id)}`, { headers: this.headers() });
+  }
+
+  close(id: string): Observable<SurveyDraft> {
+    return this.http.post<SurveyDraft>(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.surveys.close(id)}`, {}, { headers: this.headers() });
+  }
+
   getResponses(id: string): Observable<Array<{ respondent?: unknown; answers: Array<{ questionId: string; value: unknown }>; submittedAt: string }>> {
     return this.http.get<Array<{ respondent?: unknown; answers: Array<{ questionId: string; value: unknown }>; submittedAt: string }>>(
       `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.surveys.responses(id)}`, { headers: this.headers() });

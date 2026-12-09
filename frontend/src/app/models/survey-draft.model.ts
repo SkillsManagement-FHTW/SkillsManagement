@@ -1,4 +1,12 @@
 export type SurveyQuestionType = 'text' | 'single_choice' | 'multiple_choice';
+export type SurveyAudienceMode = 'selected_users' | 'competence_field' | 'role' | 'all_lecturers';
+
+export interface SurveyTargetAudience {
+  mode: SurveyAudienceMode;
+  userIds?: string[];
+  competenceField?: string;
+  role?: string;
+}
 
 export interface SurveyDraftQuestion {
   text: string;
@@ -15,6 +23,7 @@ export interface SurveyDraft {
   questions: SurveyDraftQuestion[];
   recipients?: string[];
   anonymous?: boolean;
+  targetAudience?: SurveyTargetAudience;
   status: 'draft' | 'published' | 'closed';
   createdAt: string;
 }

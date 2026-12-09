@@ -9,3 +9,6 @@ export const markNotificationAsRead = async (notificationId, userId) =>
 // Used later by survey and information sending workflows.
 export const createNotification = async (notificationData) =>
     notificationRepository.createNotification(notificationData)
+
+export const expireNotificationsForSurvey = (surveyId) =>
+    notificationRepository.expireNotificationsForSurvey(surveyId)

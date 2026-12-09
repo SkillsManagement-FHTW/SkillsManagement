@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import * as surveyService from '../services/survey.service.js'
 import roleEnum from '../models/enums/role.enum.js'
+import competenceFieldEnum from '../models/enums/competence.field.enum.js'
 
 const isObjectId = (value) => mongoose.Types.ObjectId.isValid(value)
 
@@ -30,6 +31,22 @@ const validateSurveyData = (data) => {
         if (!Array.isArray(data.recipients)
             || data.recipients.some(recipient => !isObjectId(recipient))) {
             return 'Recipients must be an array of valid user IDs'
+        }
+    }
+
+    if (data.targetAudience !== undefined) {
+        const audience = data.targetAudience
+        const modes = ['selected_users', 'competence_field', 'role', 'all_lecturers']
+        if (!modes.includes(audience.mode)) return 'Invalid target audience mode'
+        if (audience.mode === 'selected_users' && audience.userIds !== undefined
+            && (!Array.isArray(audience.userIds) || audience.userIds.some(userId => !isObjectId(userId)))) {
+            return 'Target audience user IDs are invalid'
+        }
+        if (audience.mode === 'competence_field' && !Object.values(competenceFieldEnum).includes(audience.competenceField)) {
+            return 'Target audience competence field is invalid'
+        }
+        if (audience.mode === 'role' && !Object.values(roleEnum).includes(audience.role)) {
+            return 'Target audience role is invalid'
         }
     }
 
@@ -115,6 +132,7 @@ export const publishSurvey = async (req, res) => {
         const draft = await surveyService.getSurveyById(req.params.id)
         if (draft && req.user.role !== roleEnum.ADMIN && String(draft.createdBy?._id ?? draft.createdBy) !== req.user.id) return res.status(404).json({ message: 'Draft survey not found' })
         const survey = await surveyService.publishSurvey(req.params.id, req.user)
+        if (survey?.error === 'empty_audience') return res.status(400).json({ message: 'Target audience contains no active users' })
         if (!survey) {
             return res.status(404).json({ message: 'Draft survey not found' })
         }
@@ -123,6 +141,15 @@ export const publishSurvey = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: 'Failed to publish survey', error: error.message })
     }
+}
+
+export const closeSurvey = async (req, res) => {
+    try {
+        if (!isObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid survey ID' })
+        const survey = await surveyService.closeSurvey(req.params.id, req.user)
+        if (!survey) return res.status(404).json({ message: 'Published survey not found' })
+        res.status(200).json(survey)
+    } catch (error) { res.status(500).json({ message: 'Failed to close survey', error: error.message }) }
 }
 
 export const getPublishedSurveysForCurrentUser = async (req, res) => {

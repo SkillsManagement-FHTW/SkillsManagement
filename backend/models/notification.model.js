@@ -17,6 +17,12 @@ const notificationModel = new mongoose.Schema({
         enum: ['survey', 'info'],
         required: true
     },
+    category: {
+        type: String,
+        enum: ['action_required', 'just_read'],
+        default: 'just_read',
+        required: true
+    },
     title: {
         type: String,
         required: true,
