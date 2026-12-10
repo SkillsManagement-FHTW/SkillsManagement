@@ -1,6 +1,16 @@
 import mongoose from 'mongoose'
 
 const notificationModel = new mongoose.Schema({
+    groupId: {
+        type: mongoose.Schema.Types.ObjectId,
+        default: null,
+        index: true
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null
+    },
     recipient: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',

@@ -9,6 +9,7 @@ export interface SurveyTargetAudience {
 }
 
 export interface SurveyDraftQuestion {
+  _id?: string;
   text: string;
   type: SurveyQuestionType;
   options: string[];

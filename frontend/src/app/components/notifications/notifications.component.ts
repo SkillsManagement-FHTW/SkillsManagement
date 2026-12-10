@@ -37,7 +37,6 @@ export class NotificationsComponent {
       return;
     }
     this.selectedNotification = notification;
-    this.surveyAnswer = "";
   }
 
   confirmAsRead(): void {
@@ -55,48 +54,6 @@ export class NotificationsComponent {
       ...this.selectedNotification,
       progress: "read",
     };
-  }
-
-  answerSupervision(answer: "yes" | "no"): void {
-    if (
-      !this.selectedNotification ||
-      this.selectedNotification.action !== "thesis_supervision" ||
-      this.selectedNotification.progress === "completed"
-    ) {
-      return;
-    }
-
-    const updatedNotification: NotificationDisplay = {
-      ...this.selectedNotification,
-      supervisionAnswer: answer,
-      progress: "completed",
-    };
-
-    this.selectedNotification = updatedNotification;
-  }
-
-  surveyAnswer = "";
-
-  selectSurveyAnswer(answer: string): void {
-    this.surveyAnswer = answer;
-  }
-
-  submitMockSurvey(): void {
-    if (
-      !this.selectedNotification ||
-      this.selectedNotification.action !== "survey" ||
-      this.selectedNotification.progress === "completed" ||
-      !this.surveyAnswer
-    ) {
-      return;
-    }
-
-    const updatedNotification: NotificationDisplay = {
-      ...this.selectedNotification,
-      progress: "completed",
-    };
-
-    this.selectedNotification = updatedNotification;
   }
 
   private toDisplay(notification: Notification): NotificationDisplay {

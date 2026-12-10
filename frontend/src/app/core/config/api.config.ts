@@ -52,7 +52,10 @@ export const API_CONFIG = {
     comments: '/comments',
     notifications: {
       all: '/notifications',
-      markAsRead: (id: string) => `/notifications/${id}/read`
+      markAsRead: (id: string) => `/notifications/${id}/read`,
+      createInformation: '/notifications/information',
+      informationMine: '/notifications/information/mine',
+      informationStatus: (groupId: string) => `/notifications/information/${groupId}`
     },
     surveys: {
       all: '/surveys',

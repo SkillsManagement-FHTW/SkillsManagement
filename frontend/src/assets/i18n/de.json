@@ -333,6 +333,9 @@
     "EDIT_SKILLS": "Skills bearbeiten",
     "ADD_USER": "BenutzerIn hinzufügen",
     "CREATE_SURVEY": "Umfrage erstellen",
+    "COMMUNICATION": "Kommunikation",
+    "SEND_INFORMATION": "Information senden",
+    "COMMUNICATION_RESULTS": "Auswertung ansehen",
     "NEW_REGISTRATIONS": "Neuanmeldungen",
     "USER_OVERVIEW": "Benutzer Übersicht",
     "MY_PROFILE": "Mein Profil",
@@ -345,6 +348,26 @@
     "FUTURE_SKILLS_PLAN": "Plan",
     "FUTURE_SKILLS_MANAGE_PROGRESS": "Manage Progress",
     "NOTIFICATIONS": "Mitteilungen"
+  },
+  "INFORMATION": {
+    "BACK": "Zurück",
+    "TITLE": "Information senden",
+    "SENT_TO": "Information wurde an {{count}} Personen gesendet.",
+    "TITLE_LABEL": "Titel",
+    "DESCRIPTION_LABEL": "Information",
+    "AUDIENCE": "Zielgruppe",
+    "SELECTED_LECTURERS": "Einzelne Lehrende",
+    "COMPETENCE_FIELD": "Kompetenzfeld",
+    "ROLE": "Rolle",
+    "ALL_LECTURERS": "Alle aktiven Lehrenden",
+    "SELECT_LECTURERS": "Lehrende auswählen",
+    "SEND": "Senden",
+    "READ_STATUS": "Lesestatus",
+    "READ": "Gelesen",
+    "OPEN": "Offen",
+    "LOAD_LECTURERS_ERROR": "Lehrende konnten nicht geladen werden.",
+    "STATUS_ERROR": "Lesestatus konnte nicht geladen werden.",
+    "SEND_ERROR": "Information konnte nicht gesendet werden."
   },
 
   "NOTIFICATIONS": {
@@ -376,15 +399,7 @@
     "CONFIRM_AS_READ": "Als gelesen bestätigen",
     "READ_CONFIRMED": "Diese Information wurde als gelesen bestätigt.",
 
-    "SUPERVISION_YES": "Ja, ich kann betreuen",
-    "SUPERVISION_NO": "Nein, leider nicht",
-    "SUPERVISION_ACCEPTED": "Du hast bestätigt, dass du eine Bachelorarbeit betreuen kannst.",
-    "SUPERVISION_DECLINED": "Du hast angegeben, dass du derzeit keine Bachelorarbeit betreuen kannst.",
 
-    "MOCK_SURVEY_TITLE": "Test-Umfrage: Skill-Selbsteinschätzung",
-    "MOCK_SURVEY_QUESTION": "Wie schätzt du dein aktuelles Skill-Level ein?",
-    "MOCK_NOTICE": "Demo mit Mock-Daten: Es werden keine Antworten an das Backend gesendet.",
-    "MOCK_SURVEY_SUBMIT": "Test-Umfrage abschließen",
     "SURVEY_COMPLETED": "Diese Umfrage wurde abgeschlossen.",
 
     "EMPTY_SELECTION": "Wähle links eine Mitteilung aus, um die Details anzuzeigen."
