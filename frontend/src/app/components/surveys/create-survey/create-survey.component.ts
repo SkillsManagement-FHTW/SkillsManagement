@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
 import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { SurveyDraft, SurveyDraftQuestion, SurveyQuestionType } from '../../../models/survey-draft.model';
-import { SurveyDraftService } from '../../../core/services/survey-draft.service';
+import { SurveyAudienceMode, SurveyDraft, SurveyDraftQuestion, SurveyQuestionType } from '../../../models/survey-draft.model';
+import { SurveyService } from '../../../core/services/survey/survey.service';
+import { UserService } from '../../../core/services/user/user.service';
+import { User } from '../../../models/user.model';
+import { UserRole } from '../../../models/enums/user-roles.enum';
+import { CompetenceField } from '../../../models/enums/competence-field.enum';
 
 interface QuestionControls {
   text: FormControl<string>;
@@ -20,6 +25,10 @@ interface SurveyFormControls {
   description: FormControl<string>;
   deadline: FormControl<string>;
   questions: FormArray<QuestionForm>;
+  anonymous: FormControl<boolean>;
+  audienceMode: FormControl<SurveyAudienceMode>;
+  competenceField: FormControl<string>;
+  audienceRole: FormControl<string>;
 }
 
 type SurveyForm = FormGroup<SurveyFormControls>;
@@ -88,20 +97,41 @@ export class CreateSurveyComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, futureDateValidator]
     }),
-    questions: new FormArray<QuestionForm>([], { validators: [Validators.minLength(1)] })
+    questions: new FormArray<QuestionForm>([], { validators: [Validators.minLength(1)] }),
+    anonymous: new FormControl(false, { nonNullable: true }),
+    audienceMode: new FormControl<SurveyAudienceMode>('selected_users', { nonNullable: true }),
+    competenceField: new FormControl(CompetenceField.FIELD_1, { nonNullable: true }),
+    audienceRole: new FormControl(UserRole.LECTURER, { nonNullable: true })
   });
 
   drafts: SurveyDraft[] = [];
   submitted = false;
   savedLocally = false;
   storageError = '';
+  saving = false;
+  publishing = '';
+  lecturers: User[] = [];
+  selectedRecipients: string[] = [];
+  editingId = '';
+  readonly audienceModes = [
+    { value: 'selected_users' as SurveyAudienceMode, label: 'Einzelne Lehrende' },
+    { value: 'competence_field' as SurveyAudienceMode, label: 'Kompetenzfeld' },
+    { value: 'role' as SurveyAudienceMode, label: 'Rolle' },
+    { value: 'all_lecturers' as SurveyAudienceMode, label: 'Alle aktiven Lehrenden' }
+  ];
+  readonly competenceFields = Object.values(CompetenceField);
+  readonly audienceRoles = [UserRole.LECTURER, UserRole.COMPETENCE_LEADER, UserRole.ADMIN];
 
-  constructor(private readonly surveyDraftService: SurveyDraftService) {
+  constructor(private readonly surveyService: SurveyService, private readonly userService: UserService) {
     this.addQuestion(false);
   }
 
   ngOnInit(): void {
     this.loadDrafts();
+    this.userService.getAllUsers().subscribe({
+      next: users => this.lecturers = users.filter(user => user.role === UserRole.LECTURER),
+      error: () => this.storageError = 'Lehrende konnten nicht geladen werden.'
+    });
   }
 
   get questions(): FormArray<QuestionForm> {
@@ -164,20 +194,88 @@ export class CreateSurveyComponent implements OnInit {
         : question.options.map(option => option.trim())
     }));
 
-    try {
-      this.drafts = this.surveyDraftService.saveDraft({
+    this.saving = true;
+    this.surveyService.create({
         title: value.title.trim(),
         description: value.description.trim(),
         deadline: value.deadline,
-        questions
+        questions,
+        recipients: this.selectedRecipients,
+        anonymous: value.anonymous,
+        targetAudience: {
+          mode: value.audienceMode,
+          userIds: value.audienceMode === 'selected_users' ? this.selectedRecipients : [],
+          competenceField: value.audienceMode === 'competence_field' ? value.competenceField : undefined,
+          role: value.audienceMode === 'role' ? value.audienceRole : undefined
+        }
+      }).pipe(finalize(() => this.saving = false)).subscribe({
+        next: survey => {
+          this.drafts = this.editingId
+            ? this.drafts.map(item => item._id === survey._id ? survey : item)
+            : [survey, ...this.drafts];
+          this.savedLocally = true;
+          this.resetForm();
+        },
+        error: error => {
+          this.storageError = error?.error?.message || 'The survey draft could not be saved.';
+        }
       });
-      this.savedLocally = true;
-      this.resetForm();
-    } catch (error) {
-      this.storageError = error instanceof Error
-        ? error.message
-        : 'The survey draft could not be saved in this browser.';
+  }
+
+  toggleRecipient(id: string, checked: boolean): void {
+    this.selectedRecipients = checked
+      ? [...new Set([...this.selectedRecipients, id])]
+      : this.selectedRecipients.filter(recipientId => recipientId !== id);
+  }
+
+  userId(user: User): string {
+    return user._id ?? user.id;
+  }
+
+  publish(draft: SurveyDraft): void {
+    this.publishing = draft._id;
+    this.surveyService.publish(draft._id).pipe(finalize(() => this.publishing = '')).subscribe({
+      next: published => this.drafts = this.drafts.map(item => item._id === published._id ? published : item),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht veröffentlicht werden.'
+    });
+  }
+
+  editDraft(draft: SurveyDraft): void {
+    if (draft.status !== 'draft') return;
+    const source = draft as SurveyDraft & { questions: Array<any>; targetAudience?: any };
+    this.editingId = draft._id;
+    this.surveyForm.patchValue({
+      title: draft.title,
+      description: draft.description,
+      deadline: draft.deadline.slice(0, 10),
+      anonymous: draft.anonymous ?? false,
+      audienceMode: source.targetAudience?.mode ?? 'selected_users',
+      competenceField: source.targetAudience?.competenceField ?? CompetenceField.FIELD_1,
+      audienceRole: source.targetAudience?.role ?? UserRole.LECTURER
+    });
+    this.selectedRecipients = source.targetAudience?.userIds ?? draft.recipients as string[] ?? [];
+    this.questions.clear();
+    for (const question of source.questions) {
+      const control = this.createQuestion();
+      control.patchValue({ text: question.text, type: question.type, required: question.required });
+      for (const option of question.options ?? []) control.controls.options.push(new FormControl(option, { nonNullable: true }));
+      this.questions.push(control);
     }
+  }
+
+  deleteDraft(draft: SurveyDraft): void {
+    if (!confirm(`Survey "${draft.title}" löschen?`)) return;
+    this.surveyService.delete(draft._id).subscribe({
+      next: () => this.drafts = this.drafts.filter(item => item._id !== draft._id),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht gelöscht werden.'
+    });
+  }
+
+  close(draft: SurveyDraft): void {
+    this.surveyService.close(draft._id).subscribe({
+      next: closed => this.drafts = this.drafts.map(item => item._id === closed._id ? closed : item),
+      error: error => this.storageError = error?.error?.message || 'Die Umfrage konnte nicht geschlossen werden.'
+    });
   }
 
   formatDeadline(deadline: string): string {
@@ -186,7 +284,7 @@ export class CreateSurveyComponent implements OnInit {
   }
 
   trackDraft(_index: number, draft: SurveyDraft): string {
-    return draft.id;
+    return draft._id;
   }
 
   private createQuestion(): QuestionForm {
@@ -202,19 +300,22 @@ export class CreateSurveyComponent implements OnInit {
   }
 
   private loadDrafts(): void {
-    try {
-      this.drafts = this.surveyDraftService.getDrafts();
-    } catch (error) {
-      this.storageError = error instanceof Error
-        ? error.message
-        : 'Saved survey drafts could not be loaded from this browser.';
-    }
+    this.surveyService.getMine().subscribe({
+      next: surveys => this.drafts = surveys,
+      error: error => this.storageError = error?.error?.message || 'Saved surveys could not be loaded.'
+    });
   }
 
   private resetForm(): void {
     this.surveyForm.controls.title.setValue('');
     this.surveyForm.controls.description.setValue('');
     this.surveyForm.controls.deadline.setValue('');
+    this.surveyForm.controls.anonymous.setValue(false);
+    this.surveyForm.controls.audienceMode.setValue('selected_users');
+    this.surveyForm.controls.competenceField.setValue(CompetenceField.FIELD_1);
+    this.surveyForm.controls.audienceRole.setValue(UserRole.LECTURER);
+    this.selectedRecipients = [];
+    this.editingId = '';
     this.questions.clear();
     this.addQuestion(false);
     this.surveyForm.markAsPristine();

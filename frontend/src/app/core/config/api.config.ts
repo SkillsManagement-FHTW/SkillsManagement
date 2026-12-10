@@ -52,7 +52,20 @@ export const API_CONFIG = {
     comments: '/comments',
     notifications: {
       all: '/notifications',
-      markAsRead: (id: string) => `/notifications/${id}/read`
+      markAsRead: (id: string) => `/notifications/${id}/read`,
+      createInformation: '/notifications/information',
+      informationMine: '/notifications/information/mine',
+      informationStatus: (groupId: string) => `/notifications/information/${groupId}`
+    },
+    surveys: {
+      all: '/surveys',
+      available: '/surveys/available',
+      create: '/surveys',
+      publish: (id: string) => `/surveys/${id}/publish`,
+      update: (id: string) => `/surveys/${id}`,
+      delete: (id: string) => `/surveys/${id}`,
+      close: (id: string) => `/surveys/${id}/close`,
+      responses: (id: string) => `/surveys/${id}/responses`
     }
     //  API-Endpoints
   }
