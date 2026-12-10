@@ -1,4 +1,6 @@
 import mongoose from 'mongoose'
+import roleEnum from './enums/role.enum.js'
+import competenceFieldEnum from './enums/competence.field.enum.js'
 
 const questionSchema = new mongoose.Schema({
     text: {
@@ -51,6 +53,24 @@ const surveyModel = new mongoose.Schema({
     recipients: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
+    }],
+    targetAudience: {
+        mode: {
+            type: String,
+            enum: ['selected_users', 'competence_field', 'role', 'all_lecturers'],
+            default: 'selected_users'
+        },
+        userIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+        competenceField: { type: String, enum: Object.values(competenceFieldEnum) },
+        role: { type: String, enum: Object.values(roleEnum) }
+    },
+    responses: [{
+        respondent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        answers: [{
+            questionId: { type: mongoose.Schema.Types.ObjectId, required: true },
+            value: { type: mongoose.Schema.Types.Mixed, required: true }
+        }],
+        submittedAt: { type: Date, default: Date.now }
     }],
     status: {
         type: String,

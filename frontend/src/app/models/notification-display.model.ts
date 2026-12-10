@@ -10,12 +10,12 @@ export type NotificationProgress =
 
 export type NotificationAction =
   | 'survey'
-  | 'thesis_supervision'
   | 'none';
 
 export interface NotificationDisplay {
   id: string;
   type: 'survey' | 'info';
+  survey?: string;
   category: NotificationCategory;
   action: NotificationAction;
 
@@ -24,5 +24,4 @@ export interface NotificationDisplay {
   deadline?: string;
 
   progress: NotificationProgress;
-  supervisionAnswer?: 'yes' | 'no';
 }

@@ -26,6 +26,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isAdminOrCompetenceLeader = false;
   isLecturer = false;
   isDropdownOpen = false;
+  isCommunicationDropdownOpen = false;
   isUserDropdownOpen = false;
   inactiveUsersCount = 0;
   openNotificationsCount = 0;
@@ -97,6 +98,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     // Close user dropdown when Future Skills dropdown is opened
     if (this.isDropdownOpen) {
       this.isUserDropdownOpen = false;
+      this.isCommunicationDropdownOpen = false;
     }
   }
 
@@ -108,6 +110,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
     if (this.isUserDropdownOpen) {
       this.isDropdownOpen = false;
+      this.isCommunicationDropdownOpen = false;
     }
   }
 
@@ -117,6 +120,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   closeUserDropdown(): void {
     this.isUserDropdownOpen = false;
+  }
+
+  toggleCommunicationDropdown(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isCommunicationDropdownOpen = !this.isCommunicationDropdownOpen;
+    if (this.isCommunicationDropdownOpen) {
+      this.isDropdownOpen = false;
+      this.isUserDropdownOpen = false;
+    }
+  }
+
+  closeCommunicationDropdown(): void {
+    this.isCommunicationDropdownOpen = false;
   }
 
   onDropdownItemClick(event: Event): void {

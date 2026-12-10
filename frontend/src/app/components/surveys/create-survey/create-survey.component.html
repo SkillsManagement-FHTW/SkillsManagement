@@ -100,6 +100,50 @@
               {{ 'SURVEY_FORM.DEADLINE_PAST' | translate }}
             </div>
           </div>
+
+          <div class="form-field">
+            <label for="audience-mode">Zielgruppe</label>
+            <select id="audience-mode" formControlName="audienceMode">
+              <option *ngFor="let mode of audienceModes" [ngValue]="mode.value">{{ mode.label }}</option>
+            </select>
+            <small class="field-help">Die Zielgruppe wird beim Veröffentlichen serverseitig aufgelöst.</small>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'competence_field'">
+            <label for="audience-competence-field">Kompetenzfeld</label>
+            <select id="audience-competence-field" formControlName="competenceField">
+              <option *ngFor="let field of competenceFields" [value]="field">{{ field }}</option>
+            </select>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'role'">
+            <label for="audience-role">Rolle</label>
+            <select id="audience-role" formControlName="audienceRole">
+              <option *ngFor="let role of audienceRoles" [value]="role">{{ role }}</option>
+            </select>
+          </div>
+
+          <div class="form-field" *ngIf="surveyForm.controls.audienceMode.value === 'selected_users'">
+            <label>{{ 'SURVEY_FORM.RECIPIENTS_LABEL' | translate }}</label>
+            <small class="field-help">Lege fest, welche Lehrenden die Umfrage erhalten.</small>
+            <div class="recipient-list">
+              <label *ngFor="let lecturer of lecturers" class="recipient-option">
+                <input
+                  type="checkbox"
+                  [checked]="selectedRecipients.includes(userId(lecturer))"
+                  (change)="toggleRecipient(userId(lecturer), $any($event.target).checked)"
+                >
+                {{ lecturer.firstName }} {{ lecturer.lastName }}
+              </label>
+              <p *ngIf="lecturers.length === 0" class="field-help">Keine Lehrenden gefunden.</p>
+            </div>
+          </div>
+
+          <label class="required-toggle">
+            <input type="checkbox" formControlName="anonymous">
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Anonyme Antworten</span>
+          </label>
         </section>
 
         <section class="editor-card questions-card">
@@ -222,7 +266,7 @@
 
         <div class="form-actions">
           <a class="button button-secondary" routerLink="/main">{{ 'SURVEY_FORM.CANCEL' | translate }}</a>
-          <button type="submit" class="button button-primary">
+          <button type="submit" class="button button-primary" [disabled]="saving">
             <span aria-hidden="true">▣</span>
             {{ 'SURVEY_FORM.SAVE_DRAFT' | translate }}
           </button>
@@ -263,27 +307,54 @@
 
         <div class="local-note">
           <span aria-hidden="true">◉</span>
-          {{ 'SURVEY_FORM.LOCAL_STORAGE_NOTE' | translate }}
+          Umfragen werden in der Datenbank gespeichert.
         </div>
       </section>
 
       <section class="sidebar-card drafts-card">
         <div class="sidebar-card-heading">
           <div>
-            <p class="eyebrow">{{ 'SURVEY_FORM.LOCAL_DRAFTS_EYEBROW' | translate }}</p>
-            <h2>{{ 'SURVEY_FORM.LOCAL_DRAFTS_HEADING' | translate }}</h2>
+            <p class="eyebrow">Umfragen</p>
+            <h2>Gespeicherte Umfragen</h2>
           </div>
           <span class="draft-count">{{ drafts.length }}</span>
         </div>
 
-        <p *ngIf="drafts.length === 0" class="empty-drafts">{{ 'SURVEY_FORM.NO_LOCAL_DRAFTS' | translate }}</p>
+        <p *ngIf="drafts.length === 0" class="empty-drafts">Noch keine Umfragen gespeichert.</p>
         <ul *ngIf="drafts.length > 0" class="draft-list">
           <li *ngFor="let draft of drafts; trackBy: trackDraft" class="draft-item">
             <span class="draft-dot" aria-hidden="true"></span>
             <div class="draft-item-content">
               <h3>{{ draft.title }}</h3>
-              <p>{{ 'SURVEY_FORM.DRAFT_QUESTION_COUNT' | translate:{count: draft.questions.length} }}</p>
+              <p>{{ draft.questions.length }} Fragen · {{ draft.status }}</p>
               <span class="draft-deadline">{{ formatDeadline(draft.deadline) }}</span>
+              <button
+                *ngIf="draft.status === 'draft'"
+                type="button"
+                class="button button-secondary"
+                (click)="editDraft(draft)"
+              >Bearbeiten</button>
+              <button
+                *ngIf="draft.status === 'draft'"
+                type="button"
+                class="button button-primary"
+                [disabled]="publishing === draft._id"
+                (click)="publish(draft)"
+              >
+                Veröffentlichen
+              </button>
+              <button
+                *ngIf="draft.status === 'draft'"
+                type="button"
+                class="button button-secondary"
+                (click)="deleteDraft(draft)"
+              >Löschen</button>
+              <button
+                *ngIf="draft.status === 'published'"
+                type="button"
+                class="button button-secondary"
+                (click)="close(draft)"
+              >Schließen</button>
             </div>
           </li>
         </ul>
